@@ -1,6 +1,6 @@
 // Shared builders for reaction data files (geometry of common fragments, standard orbitals).
 import type { BondDef, LpDef, LpMode, Lobe, Vec3 } from '../../engine/types.ts';
-import { D2R, bent, tet3, vdot, vfrom, vlerp, vmul, vnorm, vadd } from '../../engine/geom.ts';
+import { D2R, basis, bent, tet3, vdot, vfrom, vlerp, vmul, vnorm, vadd } from '../../engine/geom.ts';
 
 /** three tetrahedral lone pairs on a terminal atom, pointing away from `from` */
 export const lp3 = (atom: string, from: string, hint: Vec3 = [0, 0, 1]): LpDef[] =>
@@ -131,6 +131,42 @@ export const BISULF = (() => {
     ] as LpDef[],
   };
 })();
+
+/**
+ * MX3 unit: centre M with three ligands. a = direction from M toward a fourth ligand;
+ * m = 0 trigonal planar, 1 tetrahedral (ligands bent away from a). ids = [M, X1, X2, X3].
+ */
+export function MX3(M: Vec3, a: Vec3, m: number, ids: string[], d: number): Record<string, Vec3> {
+  const [U, V, W] = basis(vmul(vnorm(a), -1), [0.2, 1, 0.3]);
+  const s8 = Math.sqrt(8 / 9);
+  const o: Record<string, Vec3> = { [ids[0]]: M };
+  for (let k = 0; k < 3; k++) {
+    const g = 120 * k * D2R;
+    const sl = vadd(vmul(V, Math.cos(g)), vmul(W, Math.sin(g)));
+    o[ids[k + 1]] = vfrom(M, vlerp(sl, vadd(vmul(U, 1 / 3), vmul(sl, s8)), m), d);
+  }
+  return o;
+}
+
+/* ---------- AlCl3 Lewis acid bound (or not yet bound) to a halogen Cl0 ---------- */
+export const AL = (() => {
+  const ids = ['Al', 'Cx1', 'Cx2', 'Cx3'];
+  return {
+    /** Cl0 position, e = direction Cl0 -> Al, d = Cl0···Al distance, m = pyramidalisation of AlCl3 */
+    grp: (Cl: Vec3, e: Vec3, d: number, m: number) => ({ Cl0: Cl, ...MX3(vfrom(Cl, e, d), vmul(vnorm(e), -1), m, ids, 2.12) }),
+    ids,
+    atoms: [{ id: 'Cl0', el: 'Cl' }, { id: 'Al', el: 'Al' }, { id: 'Cx1', el: 'Cl' }, { id: 'Cx2', el: 'Cl' }, { id: 'Cx3', el: 'Cl' }],
+    bonds: [{ a: 'Cl0', b: 'Al', o: 0 }, { a: 'Al', b: 'Cx1', o: 1 }, { a: 'Al', b: 'Cx2', o: 1 }, { a: 'Al', b: 'Cx3', o: 1 }] as BondDef[],
+    lps: (): LpDef[] => [...lp3('Cx1', 'Al'), ...lp3('Cx2', 'Al'), ...lp3('Cx3', 'Al')],
+  };
+})();
+
+/** positions part-way between two frames (atoms missing from B keep their A position) */
+export const avgPos = (A: Record<string, Vec3>, B: Record<string, Vec3>, t: number): Record<string, Vec3> => {
+  const o: Record<string, Vec3> = {};
+  for (const k in A) o[k] = B[k] ? vlerp(A[k], B[k], t) : A[k];
+  return o;
+};
 
 /* ---------- allyl skeleton C1=C2–C3(H)–C4H3 in the xy plane, π normal along z ---------- */
 export const ALLYL = (() => {

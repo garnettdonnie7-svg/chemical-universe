@@ -2,13 +2,13 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-16，阶段 2 第 1 批完成）
+## 当前状态（2026-11-16，阶段 2 第 2 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（10 / 149）
+## 已完成的反应（15 / 149）
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -19,6 +19,11 @@
 | S05 | `substitution/sn1-prime` | 烯丙基重排单分子取代（SN1′，C1 / C3 分支） | 第 1 批 |
 | S06 | `substitution/ngp` | 邻基参与 | 第 1 批 |
 | S07 | `substitution/nitration` | 硝化（Nitration） | 阶段 1 |
+| S08 | `substitution/halogenation` | Lewis 酸催化卤代 | 第 2 批 |
+| S09 | `substitution/sulfonation` | 磺化（可逆） | 第 2 批 |
+| S10 | `substitution/fc-alkylation` | 傅–克烷基化（含 1,2-H 迁移） | 第 2 批 |
+| S11 | `substitution/fc-acylation` | 傅–克酰基化 | 第 2 批 |
+| S12 | `substitution/ipso` | 本位取代（质子脱硅） | 第 2 批 |
 | S13 | `substitution/snar` | 加成–消除芳香亲核取代（SNAr） | 阶段 1 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
@@ -27,7 +32,6 @@
 
 取代反应模块，按目录顺序，从 `mechanisms.html` 原型移植：
 
-- 第 2 批：S08 Lewis 酸催化卤代、S09 磺化、S10 傅–克烷基化、S11 傅–克酰基化、S12 本位取代
 - 第 3 批：S14 苯炔、S15 SRN1、S16 SN1(Ar)、S17 Sandmeyer、S18 VNS
 - 第 4 批：S19–S25
 
@@ -36,6 +40,7 @@
 ## 已知问题
 
 - Suzuki：顺式 L₂Pd 示意结构较拥挤，转金属化前后几帧仍有短的非键 H···H 接触（界面说明中已注明）。
-- 3D 默认距离按“所有关键帧的原子都在画面内”自动计算；离去基团走得远的反应分子看起来偏小，可用滚轮放大。
+- 3D 默认视角：沿数据给出的方向，按所有关键帧原子的投影范围自动居中并取最小距离（数据中的 target / dist 只作起点）。离去基团走得远的反应分子仍会偏小，可用滚轮放大。
+- 原型中卤代、傅–克烷基化、傅–克酰基化的能量图有 Lewis 酸配位过渡态，却没有对应的关键帧（校验脚本发现）；移植时补上了配位过渡态帧。
 - 1440 px 宽度下催化循环图在能量剖面图下方；≥1500 px 时两图并排。
 - `helpers.ts` 的 `SUBST.grow` 新增可选参数 `roll`、`hint`（默认值保持原构象，已完成反应不受影响）。

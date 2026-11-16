@@ -411,15 +411,16 @@ export class Viewer {
     C.qKeys.forEach((k) => (this.qSpr[k] = [this.makeSprite(), this.makeSprite()]));
     this.noteSpr = {};
     C.noteIds.forEach((k) => (this.noteSpr[k] = [this.makeSprite(), this.makeSprite()]));
-    if (!keepView) this.orbit.setHome({ ...rx.view, dist: this.fitDist(C) });
+    if (!keepView) this.orbit.setHome(this.fitView(C));
     this.needs = true;
   }
 
   /**
-   * Camera distance for the default view: at least the data's `view.dist`, and far enough that
-   * every atom of every keyframe projects inside the stage (with room for the corner overlays).
+   * Default view: the data's viewing direction, re-centred on the projected extent of every atom
+   * in every keyframe, at the smallest distance that keeps all of them inside the stage (leaving
+   * room for the corner overlays). The data's `view.target` / `view.dist` are only a starting point.
    */
-  private fitDist(C: Compiled): number {
+  private fitView(C: Compiled): { target: Vec3; dir: Vec3; dist: number } {
     const v = C.rx.view;
     const d = vnorm(v.dir);
     let right = vcross(vmul(d, -1), [0, 1, 0]);
@@ -429,15 +430,27 @@ export class Viewer {
     const vf = Math.tan(((this.camera.fov / 2) * Math.PI) / 180);
     const hf = vf * this.camera.aspect;
     const M = 0.7; // atom radius + label margin
-    let need = v.dist;
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     C.K.forEach((k) =>
       k.pos.forEach((p) => {
         const o = vsub(p, v.target);
-        const z = vdot(o, d);
-        need = Math.max(need, z + (Math.abs(vdot(o, right)) + M) / (hf * 0.9), z + (Math.abs(vdot(o, up)) + M) / (vf * 0.8));
+        const x = vdot(o, right);
+        const y = vdot(o, up);
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y);
       }),
     );
-    return Math.min(need, 70);
+    // shift slightly down so the title / legend overlays at the top do not cover atoms
+    const target = vadd(vadd(v.target, vmul(right, (x0 + x1) / 2)), vmul(up, (y0 + y1) / 2 + 0.06 * (y1 - y0)));
+    let need = 6;
+    C.K.forEach((k) =>
+      k.pos.forEach((p) => {
+        const o = vsub(p, target);
+        const z = vdot(o, d);
+        need = Math.max(need, z + (Math.abs(vdot(o, right)) + M) / (hf * 0.92), z + (Math.abs(vdot(o, up)) + M) / (vf * 0.78));
+      }),
+    );
+    return { target, dir: v.dir, dist: Math.min(need, 70) };
   }
 
   private endPt(e: { lp?: string; bond?: [string, string]; atom?: string; t?: number; off?: Vec3 }, P: PosFn, R: (id: string) => number, from: Vec3 | null): Vec3 {
