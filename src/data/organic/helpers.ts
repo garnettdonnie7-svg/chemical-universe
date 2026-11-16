@@ -161,6 +161,15 @@ export const AL = (() => {
   };
 })();
 
+/** XH2 group (NH2⁻, H2O, ...): heavy atom at O, its two H lean away from T (so its lone pair points at T) */
+export function XH2(O: Vec3, T: Vec3, ids: [string, string, string], d = 1.01, roll = 0): Record<string, Vec3> {
+  const t = tet3(vnorm([O[0] - T[0], O[1] - T[1], O[2] - T[2]]), [0, 1, 0], roll);
+  return { [ids[0]]: O, [ids[1]]: vfrom(O, t[0], d), [ids[2]]: vfrom(O, t[1], d) };
+}
+
+/** π* (LUMO) coefficients of a nitro/halo-arene used for SNAr-type attack (C1..C6), qualitative */
+export const SNAR_LUMO = [2, -1, -1, 2, -1, -1];
+
 /** positions part-way between two frames (atoms missing from B keep their A position) */
 export const avgPos = (A: Record<string, Vec3>, B: Record<string, Vec3>, t: number): Record<string, Vec3> => {
   const o: Record<string, Vec3> = {};
