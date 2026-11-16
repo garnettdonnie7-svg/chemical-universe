@@ -2,35 +2,40 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-16，阶段 1 完成）
+## 当前状态（2026-11-16，阶段 2 第 1 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
-- 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture）。
-- 校验：`npm run validate`（原子集合、电荷守恒、价键规则与例外、自由基、弯箭头起止点、能量图 TS / 中间体数、必填字段与交叉链接、目录同步）。
-- e2e：`npm run test:e2e`（12 个测试；截图保存在 `tests/screenshots/`，不提交到 git）。
+- 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
+- 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（5 / 149）
+## 已完成的反应（10 / 149）
 
-| 编号 | id | 名称 |
-|---|---|---|
-| S01 | `substitution/sn2` | 双分子亲核取代（SN2） |
-| S07 | `substitution/nitration` | 硝化（Nitration） |
-| S13 | `substitution/snar` | 加成–消除芳香亲核取代（SNAr） |
-| P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） |
-| M04 | `organometallic/suzuki` | 铃木偶联（Suzuki coupling，含催化循环） |
+| 编号 | id | 名称 | 批次 |
+|---|---|---|---|
+| S01 | `substitution/sn2` | 双分子亲核取代（SN2） | 阶段 1 |
+| S02 | `substitution/sn1` | 单分子亲核取代（SN1，背面 / 正面分支） | 第 1 批 |
+| S03 | `substitution/sni` | 分子内亲核取代（SNi） | 第 1 批 |
+| S04 | `substitution/sn2-prime` | 烯丙位双分子亲核取代（SN2′） | 第 1 批 |
+| S05 | `substitution/sn1-prime` | 烯丙基重排单分子取代（SN1′，C1 / C3 分支） | 第 1 批 |
+| S06 | `substitution/ngp` | 邻基参与 | 第 1 批 |
+| S07 | `substitution/nitration` | 硝化（Nitration） | 阶段 1 |
+| S13 | `substitution/snar` | 加成–消除芳香亲核取代（SNAr） | 阶段 1 |
+| P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
+| M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
-## 下一批计划（阶段 2，等用户在浏览器中检查后开始）
+## 下一批计划
 
-按目录顺序完成取代反应模块剩余 22 个，每批 4–6 个，从 `mechanisms.html` 原型移植：
+取代反应模块，按目录顺序，从 `mechanisms.html` 原型移植：
 
-- 第 1 批：S02 SN1、S03 SNi、S04 SN2′、S05 SN1′、S06 邻基参与
-- 第 2 批：S08 卤代、S09 磺化、S10 傅–克烷基化、S11 傅–克酰基化、S12 本位取代
-- 之后：S14–S25
+- 第 2 批：S08 Lewis 酸催化卤代、S09 磺化、S10 傅–克烷基化、S11 傅–克酰基化、S12 本位取代
+- 第 3 批：S14 苯炔、S15 SRN1、S16 SN1(Ar)、S17 Sandmeyer、S18 VNS
+- 第 4 批：S19–S25
 
 取代反应模块全部完成后停下，等待确认再开始下一个模块。
 
 ## 已知问题
 
-- Suzuki：顺式 L₂Pd 示意结构较拥挤，转金属化前后几帧仍有短的非键 H···H 接触（已在界面说明中注明）。
-- 3D 视图的默认距离按“所有关键帧的原子都在画面内”自动计算；离去基团走得远的反应（如 SN2）分子看起来偏小，可用滚轮放大。
-- 1440 px 宽度下，催化循环图在能量剖面图下方；≥1500 px 时两图并排。
+- Suzuki：顺式 L₂Pd 示意结构较拥挤，转金属化前后几帧仍有短的非键 H···H 接触（界面说明中已注明）。
+- 3D 默认距离按“所有关键帧的原子都在画面内”自动计算；离去基团走得远的反应分子看起来偏小，可用滚轮放大。
+- 1440 px 宽度下催化循环图在能量剖面图下方；≥1500 px 时两图并排。
+- `helpers.ts` 的 `SUBST.grow` 新增可选参数 `roll`、`hint`（默认值保持原构象，已完成反应不受影响）。

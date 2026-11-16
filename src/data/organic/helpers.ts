@@ -1,6 +1,6 @@
 // Shared builders for reaction data files (geometry of common fragments, standard orbitals).
 import type { BondDef, LpDef, LpMode, Lobe, Vec3 } from '../../engine/types.ts';
-import { D2R, bent, tet3, vfrom, vmul, vnorm, vadd } from '../../engine/geom.ts';
+import { D2R, bent, tet3, vdot, vfrom, vlerp, vmul, vnorm, vadd } from '../../engine/geom.ts';
 
 /** three tetrahedral lone pairs on a terminal atom, pointing away from `from` */
 export const lp3 = (atom: string, from: string, hint: Vec3 = [0, 0, 1]): LpDef[] =>
@@ -132,12 +132,60 @@ export const BISULF = (() => {
   };
 })();
 
+/* ---------- allyl skeleton C1=C2–C3(H)–C4H3 in the xy plane, π normal along z ---------- */
+export const ALLYL = (() => {
+  const dl = vnorm([-0.883, -0.469, 0]);
+  const dr = vnorm([0.883, -0.469, 0]);
+  const rot = (v: Vec3, deg: number): Vec3 => {
+    const a = deg * D2R;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    return [v[0] * c - v[1] * s, v[0] * s + v[1] * c, v[2]];
+  };
+  const s1: [Vec3, Vec3] = [rot(vmul(dl, -1), 120), rot(vmul(dl, -1), -120)]; // C1 slots: upper-left, lower
+  const s3: [Vec3, Vec3] = [rot(vmul(dr, -1), -120), rot(vmul(dr, -1), 120)]; // C3 slots: upper-right (C4), lower (H3)
+  /* substituent directions at a carbon bonded along -uIn; m = sp3 character (0 planar, 1 tetrahedral);
+     f = face (±z) of the fourth substituent X when sp3 */
+  function subs(uIn: Vec3, f: number, m: number, slots: [Vec3, Vec3]) {
+    const t = tet3(uIn, [0, 0, f], 0);
+    const first = vdot(t[1], slots[0]) > vdot(t[2], slots[0]);
+    const ta = first ? t[1] : t[2];
+    const tb = first ? t[2] : t[1];
+    return { X: t[0], a: vnorm(vlerp(slots[0], ta, m)), b: vnorm(vlerp(slots[1], tb, m)) };
+  }
+  /** L1/L3: C1–C2 / C2–C3 lengths; m1/m3: sp3 character of C1/C3; f1/f3: face of the 4th group */
+  function build(o: { L1: number; L3: number; f1: number; m1: number; f3: number; m3: number }) {
+    const p: Record<string, Vec3> = { C2: [0, 0, 0], H2: [0, 1.08, 0] };
+    p.C1 = vmul(dl, o.L1);
+    p.C3 = vmul(dr, o.L3);
+    const a = subs(dl, o.f1, o.m1, s1);
+    p.H1a = vfrom(p.C1, a.a, 1.09);
+    p.H1b = vfrom(p.C1, a.b, 1.09);
+    const b = subs(dr, o.f3, o.m3, s3);
+    p.C4 = vfrom(p.C3, b.a, 1.51);
+    p.H3 = vfrom(p.C3, b.b, 1.09);
+    tet3(b.a, [0, 0, 1], 0).forEach((d, k) => (p['H4' + (k + 1)] = vfrom(p.C4, d, 1.09)));
+    return { p, X1: a.X, X3: b.X };
+  }
+  const atoms = [
+    ...['C1', 'C2', 'C3', 'C4'].map((id) => ({ id, el: 'C' })),
+    ...['H1a', 'H1b', 'H2', 'H3', 'H41', 'H42', 'H43'].map((id) => ({ id, el: 'H' })),
+  ];
+  const bonds = (o12: number, o23: number): BondDef[] => [
+    { a: 'C1', b: 'C2', o: o12, ref: 'C3' }, { a: 'C2', b: 'C3', o: o23, ref: 'C1' }, { a: 'C1', b: 'H1a', o: 1 }, { a: 'C1', b: 'H1b', o: 1 }, { a: 'C2', b: 'H2', o: 1 },
+    { a: 'C3', b: 'H3', o: 1 }, { a: 'C3', b: 'C4', o: 1 }, { a: 'C4', b: 'H41', o: 1 }, { a: 'C4', b: 'H42', o: 1 }, { a: 'C4', b: 'H43', o: 1 },
+  ];
+  return { build, atoms, bonds };
+})();
+
 /** alkyl substituents grown from a centre (Me, Et, Pr chains with hydrogens) */
 export const SUBST = (() => {
   const X: Vec3 = [1, 0, 0];
   const N: Record<string, number> = { Me: 1, Et: 2, Pr: 3 };
   const sd = (th: number, ph: number): Vec3 => [Math.cos(th * D2R), Math.sin(th * D2R) * Math.cos(ph * D2R), Math.sin(th * D2R) * Math.sin(ph * D2R)];
-  function grow(p: Record<string, Vec3>, id: string, at: Vec3, u: Vec3, kind: 'H' | 'Me' | 'Et' | 'Pr', L0?: number) {
+  /** roll: rotation (deg) of each chain carbon's substituents about the incoming bond, measured from `hint`;
+      the defaults (roll 90, hint +x) give the original conformation */
+  function grow(p: Record<string, Vec3>, id: string, at: Vec3, u: Vec3, kind: 'H' | 'Me' | 'Et' | 'Pr', L0?: number, roll = 90, hint: Vec3 = X) {
     if (kind === 'H') {
       p[id] = vfrom(at, u, L0 ?? 1.09);
       return;
@@ -148,7 +196,7 @@ export const SUBST = (() => {
     let h = 0;
     for (let k = 1; k <= n; k++) {
       p[id + k] = pos;
-      const t = tet3(dir, X, 90);
+      const t = tet3(dir, hint, roll);
       if (k < n) {
         p[id + 'h' + ++h] = vfrom(pos, t[1], 1.09);
         p[id + 'h' + ++h] = vfrom(pos, t[2], 1.09);
