@@ -220,7 +220,7 @@ export const ALLYL = (() => {
     { a: 'C1', b: 'C2', o: o12, ref: 'C3' }, { a: 'C2', b: 'C3', o: o23, ref: 'C1' }, { a: 'C1', b: 'H1a', o: 1 }, { a: 'C1', b: 'H1b', o: 1 }, { a: 'C2', b: 'H2', o: 1 },
     { a: 'C3', b: 'H3', o: 1 }, { a: 'C3', b: 'C4', o: 1 }, { a: 'C4', b: 'H41', o: 1 }, { a: 'C4', b: 'H42', o: 1 }, { a: 'C4', b: 'H43', o: 1 },
   ];
-  return { build, atoms, bonds };
+  return { build, atoms, bonds, subs, dl, dr, s1, s3 };
 })();
 
 /** alkyl substituents grown from a centre (Me, Et, Pr chains with hydrogens) */

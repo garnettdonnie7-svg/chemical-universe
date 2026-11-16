@@ -263,7 +263,7 @@ export const CATALOG: CatalogEntry[] = [
     "id": "nbs",
     "module": "substitution",
     "name": "NBS 烯丙位/苄位溴代（Wohl–Ziegler bromination）",
-    "substrate": "环己烯 + NBS，hν 或 AIBN",
+    "substrate": "丙烯（代表环己烯等烯烃）+ NBS，hν 或 AIBN",
     "crossLinks": [
       "radical"
     ],

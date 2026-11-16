@@ -186,6 +186,9 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
   const loadScene = (keepView: boolean) => {
     const C = ui.C!;
     q('#ovTitle .eq').textContent = C.rx.equation;
+    // a branch may change the system (e.g. base- vs acid-catalysed), so its charge is read from it
+    const nq = C.rx.netCharge;
+    q('#netq').textContent = '体系总电荷：' + (nq === 0 ? '0' : (nq > 0 ? '+' : '−') + Math.abs(nq)) + '（每帧守恒）';
     const tl = q<HTMLInputElement>('#tl');
     tl.max = String(C.total);
     tl.step = String(C.total / 400);
@@ -288,8 +291,6 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     ui.t = 0;
     document.title = `${e.name} · CHEMICAL UNIVERSE`;
     q('#ovTitle h2').innerHTML = `${esc(e.name)} <span class="badge">${esc(e.code)}</span>${e.disputed !== 'no' ? ' <span class="disp">存在争议</span>' : ''}`;
-    const nq = rx.netCharge;
-    q('#netq').textContent = '体系总电荷：' + (nq === 0 ? '0' : (nq > 0 ? '+' : '−') + Math.abs(nq)) + '（每帧守恒）';
     q('#cycWrap').hidden = !rx.cycle;
     q('.vgrid').classList.toggle('has-cycle', !!rx.cycle);
     cyc.draw(rx.cycle);
@@ -400,8 +401,11 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     }
     if (C !== ui.C) {
       const frac = ui.t / ui.C.total;
+      // branches that only change the keyframes keep the camera (easy comparison, e.g. endo/exo);
+      // branches with their own atom set (e.g. acid vs base catalysis) get a freshly fitted view
+      const sameSystem = C.rx.atoms === ui.C.rx.atoms;
       ui.C = C;
-      loadScene(true);
+      loadScene(sameSystem);
       ui.t = frac * C.total;
     }
     updateFactors();

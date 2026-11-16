@@ -67,7 +67,7 @@
 | 编号 | 反应 ID | 名称 | 代表性底物和试剂 | 交叉链接 | 争议 |
 |---|---|---|---|---|---|
 | S19 | `radical-halogenation` | 烷烃自由基卤代（Free-radical halogenation） | 丙烷 + Cl₂ 或 Br₂，hν（对比选择性） | 自由基反应 | 否 |
-| S20 | `nbs` | NBS 烯丙位/苄位溴代（Wohl–Ziegler bromination） | 环己烯 + NBS，hν 或 AIBN | 自由基反应 | 部分（Goldfinger vs Bloomfield 机理） |
+| S20 | `nbs` | NBS 烯丙位/苄位溴代（Wohl–Ziegler bromination） | 丙烯（代表环己烯等烯烃）+ NBS，hν 或 AIBN | 自由基反应 | 部分（Goldfinger vs Bloomfield 机理） |
 
 ### 五、羰基碳及 α 碳
 
