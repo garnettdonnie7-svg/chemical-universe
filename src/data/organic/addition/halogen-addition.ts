@@ -1,53 +1,8 @@
 ﻿import type { Reaction, Vec3 } from '../../../engine/types.ts';
-import { fill2, vadd, vcross, vfrom, vlen, vlerp, vmul, vnorm, vsub } from '../../../engine/geom.ts';
-import { alkenePair, lp3, lp3Spec, pz } from '../helpers.ts';
+import { vadd, vfrom, vlerp, vnorm, vsub } from '../../../engine/geom.ts';
+import { CYHEX_ATOMS, cyclohexene, cyhexBonds, lp3, lp3Spec, pz } from '../helpers.ts';
 
 type Pos = Record<string, Vec3>;
-
-/**
- * Cyclohexene: C1 (left) = C2 (origin), ring carbons C6 / C3 on the back slots, C4 / C5 completing a
- * half-chair (later chair). f1 / f2 = face (±y) of the group added to C1 / C2.
- */
-export function cyclohexene(L: number, m1: number, f1: number, m2: number, f2: number) {
-  const g = alkenePair(L, m1, f1, m2, f2);
-  const p: Pos = { C1: g.Ca, C2: g.Cb };
-  p.H1 = vfrom(g.Ca, g.a2, 1.09);
-  p.H2 = vfrom(g.Cb, g.b2, 1.09);
-  p.C6 = vfrom(g.Ca, g.a1, 1.51);
-  p.C3 = vfrom(g.Cb, g.b1, 1.51);
-  const D = vlen(vsub(p.C3, p.C6));
-  const e = vnorm(vsub(p.C3, p.C6));
-  const M = vlerp(p.C3, p.C6, 0.5);
-  const w0 = vsub(M, vlerp(p.C1, p.C2, 0.5));
-  const n = vnorm(vcross(e, w0));
-  const w = vnorm(vcross(n, e));
-  const h = 0.45;
-  const B = 1.53;
-  const s = Math.sqrt(B * B - 4 * h * h);
-  const d = Math.sqrt(B * B - h * h - ((D - s) / 2) ** 2);
-  const base = vadd(M, vmul(w, d));
-  p.C4 = vadd(vadd(base, vmul(e, s / 2)), vmul(n, h));
-  p.C5 = vadd(vadd(base, vmul(e, -s / 2)), vmul(n, -h));
-  const hh = (c: string, a: string, b: string) => {
-    const [u, v] = fill2(p[c], p[a], p[b]);
-    p['H' + c.slice(1) + 'a'] = vfrom(p[c], u, 1.09);
-    p['H' + c.slice(1) + 'b'] = vfrom(p[c], v, 1.09);
-  };
-  hh('C3', 'C2', 'C4');
-  hh('C4', 'C3', 'C5');
-  hh('C5', 'C4', 'C6');
-  hh('C6', 'C5', 'C1');
-  return { p, g };
-}
-export const CYHEX_ATOMS = [
-  ...['C1', 'C2', 'C3', 'C4', 'C5', 'C6'].map((id) => ({ id, el: 'C' })),
-  ...['H1', 'H2', 'H3a', 'H3b', 'H4a', 'H4b', 'H5a', 'H5b', 'H6a', 'H6b'].map((id) => ({ id, el: 'H' })),
-];
-export const cyhexBonds = (o12: number) => [
-  { a: 'C1', b: 'C2', o: o12, ref: 'C4' }, { a: 'C2', b: 'C3', o: 1 }, { a: 'C3', b: 'C4', o: 1 }, { a: 'C4', b: 'C5', o: 1 }, { a: 'C5', b: 'C6', o: 1 }, { a: 'C6', b: 'C1', o: 1 },
-  { a: 'C1', b: 'H1', o: 1 }, { a: 'C2', b: 'H2', o: 1 },
-  ...['3', '4', '5', '6'].flatMap((k) => [{ a: 'C' + k, b: 'H' + k + 'a', o: 1 }, { a: 'C' + k, b: 'H' + k + 'b', o: 1 }]),
-];
 
 const r0 = cyclohexene(1.34, 0, 1, 0, 1);
 const r1 = cyclohexene(1.4, 0.3, 1, 0.3, 1);
