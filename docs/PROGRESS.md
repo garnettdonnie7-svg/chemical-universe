@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-17，重排反应第 1 批完成）
+## 当前状态（2026-11-17，重排反应第 2 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（63 / 149）
+## 已完成的反应（67 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 12 / 12 全部完成；重排反应模块 4 / 15；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 12 / 12 全部完成；重排反应模块 8 / 15；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -75,13 +75,17 @@
 | R02 | `rearrangement/pinacol` | 频哪醇重排 | 重排第 1 批 |
 | R03 | `rearrangement/tiffeneau-demjanov` | Tiffeneau–Demjanov 扩环 | 重排第 1 批 |
 | R04 | `rearrangement/benzilic-acid` | 二苯乙醇酸重排 | 重排第 1 批 |
+| R05 | `rearrangement/favorskii` | Favorskii 重排（环丙酮中间体，5 个基元步骤） | 重排第 2 批 |
+| R06 | `rearrangement/wolff` | Wolff 重排（光解，协同迁移至烯酮） | 重排第 2 批 |
+| R07 | `rearrangement/beckmann` | Beckmann 重排（环己酮肟 → 己内酰胺） | 重排第 2 批 |
+| R08 | `rearrangement/hofmann-rearrangement` | Hofmann 重排（N-溴代酰胺 → 异氰酸酯） | 重排第 2 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-- 重排第 2 批：R05 Favorskii、R06 Wolff、R07 Beckmann、R08 Hofmann 重排（按目录顺序）。
-- 之后：R09–R15（Curtius、Schmidt、Baeyer–Villiger、Hock、Fries、Stevens、[1,2]-Wittig）；重排模块完成后停下等待确认。
+- 重排第 3 批：R09 Curtius、R10 Schmidt、R11 Baeyer–Villiger、R12 Hock（按目录顺序）。
+- 之后：R13–R15（Fries、Stevens、[1,2]-Wittig）；重排模块完成后停下等待确认。
 
 ## 已知问题
 
