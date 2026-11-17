@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-17，消除反应模块完成，等待确认）
+## 当前状态（2026-11-17，重排反应第 1 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（59 / 149）
+## 已完成的反应（63 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 12 / 12 全部完成；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 12 / 12 全部完成；重排反应模块 4 / 15；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -71,14 +71,17 @@
 | E10 | `elimination/alpha-elimination` | α-消除（卡宾生成） | 消除第 3 批 |
 | E11 | `elimination/dehalogenation` | 邻二卤代物脱卤（反式） | 消除第 3 批 |
 | E12 | `elimination/alkyne-formation` | 双重脱卤化氢生成炔（三步） | 消除第 3 批 |
+| R01 | `rearrangement/wagner-meerwein` | Wagner–Meerwein 重排（新戊基，Ag⁺ 促进） | 重排第 1 批 |
+| R02 | `rearrangement/pinacol` | 频哪醇重排 | 重排第 1 批 |
+| R03 | `rearrangement/tiffeneau-demjanov` | Tiffeneau–Demjanov 扩环 | 重排第 1 批 |
+| R04 | `rearrangement/benzilic-acid` | 二苯乙醇酸重排 | 重排第 1 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-消除反应模块已全部完成，按 CLAUDE.md 停下，等待确认后再开始下一个模块。
-
-- 下一个模块：重排反应（`rearrangement`，R01–R15），按目录顺序，每批 4–6 个。
+- 重排第 2 批：R05 Favorskii、R06 Wolff、R07 Beckmann、R08 Hofmann 重排（按目录顺序）。
+- 之后：R09–R15（Curtius、Schmidt、Baeyer–Villiger、Hock、Fries、Stevens、[1,2]-Wittig）；重排模块完成后停下等待确认。
 
 ## 已知问题
 
@@ -94,3 +97,4 @@
 - 第 3 批原计划 A10–A14，A13 缩醛步骤多（21 个关键帧），A14 亚胺生成移到下一批。
 - `helpers.ts` 新增 `cisButene`（顺-2-丁烯，可选 C2 取代基旋转 / 反式）与 `cyclohexene`；仅新增导出，已完成反应不受影响。
 - `elimination/e2.ts` 导出了椅式构建函数（`ring`、`axEq`、`build`、`MEN_A`、`ATOMS`），供 E08 复用。
+- R03 的七元环由六元椅式与起伏七边形线性插值得到，中间帧键角为示意。
