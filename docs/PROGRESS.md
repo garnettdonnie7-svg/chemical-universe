@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-16，加成反应模块第 2 批完成）
+## 当前状态（2026-11-16，加成反应模块第 3 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（36 / 149）
+## 已完成的反应（40 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 9 / 20；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 13 / 20；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -48,12 +48,16 @@
 | A07 | `addition/diene-hx` | 共轭二烯 1,2-/1,4-加成（动力学 / 热力学分支） | 加成第 2 批 |
 | A08 | `addition/radical-hbr` | HBr 自由基加成（链增长两步） | 加成第 2 批 |
 | A09 | `addition/alkyne-hx` | 炔烃加卤化氢（乙烯基正离子） | 加成第 2 批 |
+| A10 | `addition/alkyne-hydration` | 炔烃水合（Hg²⁺；汞催化加水 / 互变两阶段） | 加成第 3 批 |
+| A11 | `addition/alkyne-hydroboration` | 炔烃硼氢化（硼氢化 / 烯醇→醛两阶段） | 加成第 3 批 |
+| A12 | `addition/cyanohydrin` | 氰醇生成（碱催化） | 加成第 3 批 |
+| A13 | `addition/acetal` | 缩醛生成（酸催化，7 个基元步骤） | 加成第 3 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-加成反应第 3 批：A10 炔烃水合（Hg²⁺）、A11 炔烃硼氢化–氧化、A12 氰醇生成、A13 缩醛生成、A14 亚胺生成。模块全部完成后停下等待确认。
+加成反应第 4 批：A14 亚胺生成、A15 Felkin–Anh 与螯合控制、A16 迈克尔加成、A17 Corey–Chaykovsky；第 5 批（模块最后一批）：A18 Simmons–Smith、A19 二氯卡宾、A20 单线态 / 三线态卡宾。模块全部完成后停下等待确认。
 
 ## 已知问题
 
@@ -66,3 +70,4 @@
 - `helpers.ts` 的 `SUBST.grow`、`XH2` 新增的可选参数默认值保持原构象，已完成反应不受影响。
 - 加成反应新增 `helpers.ts` 的 `alkenePair`（双键在 xz 平面、π 法向 +y 的 sp²→sp³ 构建器）；`SUBST` 增加 Bu。环己烯构建器 `cyclohexene` / `CYHEX_ATOMS` / `cyhexBonds` 已移到 helpers（A03、A06 共用）。
 - 部分视角下仍有原子前后遮挡（如 A02 C1 上的一个 H、A03 溴鎓离子中 C1 与 C6），可拖动旋转查看。
+- 第 3 批原计划 A10–A14，A13 缩醛步骤多（21 个关键帧），A14 亚胺生成移到下一批。
