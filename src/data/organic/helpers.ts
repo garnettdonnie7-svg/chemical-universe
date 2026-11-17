@@ -223,14 +223,33 @@ export const ALLYL = (() => {
   return { build, atoms, bonds, subs, dl, dr, s1, s3 };
 })();
 
+/**
+ * Two-carbon alkene core for addition reactions: Ca (left, at -L) = Cb (right, at the origin) on
+ * the x axis, molecular plane xz, π normal +y. For each carbon m = sp3 character (0 trigonal,
+ * 1 tetrahedral) and f = face (+1 / -1 along y) of the group being added. Returns the carbon
+ * positions, the two remaining substituent directions of each carbon (a1/b1 point to the back,
+ * -z; a2/b2 to the front, +z) and the direction aX / bX of the added group.
+ */
+export function alkenePair(L: number, ma: number, fa: number, mb: number, fb: number) {
+  // built with the π normal along z (ALLYL convention), then rotated so that it lies along y
+  const r = (v: Vec3): Vec3 => [v[0], v[2], -v[1]];
+  const rz = (v: Vec3, deg: number): Vec3 => {
+    const a = deg * D2R;
+    return [v[0] * Math.cos(a) - v[1] * Math.sin(a), v[0] * Math.sin(a) + v[1] * Math.cos(a), v[2]];
+  };
+  const sa = ALLYL.subs([-1, 0, 0], fa, ma, [rz([1, 0, 0], 120), rz([1, 0, 0], -120)]);
+  const sb = ALLYL.subs([1, 0, 0], fb, mb, [rz([-1, 0, 0], -120), rz([-1, 0, 0], 120)]);
+  return { Ca: [-L, 0, 0] as Vec3, Cb: [0, 0, 0] as Vec3, a1: r(sa.a), a2: r(sa.b), aX: r(sa.X), b1: r(sb.a), b2: r(sb.b), bX: r(sb.X) };
+}
+
 /** alkyl substituents grown from a centre (Me, Et, Pr chains with hydrogens) */
 export const SUBST = (() => {
   const X: Vec3 = [1, 0, 0];
-  const N: Record<string, number> = { Me: 1, Et: 2, Pr: 3 };
+  const N: Record<string, number> = { Me: 1, Et: 2, Pr: 3, Bu: 4 };
   const sd = (th: number, ph: number): Vec3 => [Math.cos(th * D2R), Math.sin(th * D2R) * Math.cos(ph * D2R), Math.sin(th * D2R) * Math.sin(ph * D2R)];
   /** roll: rotation (deg) of each chain carbon's substituents about the incoming bond, measured from `hint`;
       the defaults (roll 90, hint +x) give the original conformation */
-  function grow(p: Record<string, Vec3>, id: string, at: Vec3, u: Vec3, kind: 'H' | 'Me' | 'Et' | 'Pr', L0?: number, roll = 90, hint: Vec3 = X) {
+  function grow(p: Record<string, Vec3>, id: string, at: Vec3, u: Vec3, kind: 'H' | 'Me' | 'Et' | 'Pr' | 'Bu', L0?: number, roll = 90, hint: Vec3 = X) {
     if (kind === 'H') {
       p[id] = vfrom(at, u, L0 ?? 1.09);
       return;
@@ -250,7 +269,7 @@ export const SUBST = (() => {
       } else t.forEach((d) => (p[id + 'h' + ++h] = vfrom(pos, d, 1.09)));
     }
   }
-  function atoms(id: string, kind: 'H' | 'Me' | 'Et' | 'Pr') {
+  function atoms(id: string, kind: 'H' | 'Me' | 'Et' | 'Pr' | 'Bu') {
     if (kind === 'H') return [{ id, el: 'H' }];
     const n = N[kind];
     const L = [];
@@ -258,7 +277,7 @@ export const SUBST = (() => {
     for (let h = 1; h <= 2 * n + 1; h++) L.push({ id: id + 'h' + h, el: 'H' });
     return L;
   }
-  function bonds(center: string, id: string, kind: 'H' | 'Me' | 'Et' | 'Pr'): BondDef[] {
+  function bonds(center: string, id: string, kind: 'H' | 'Me' | 'Et' | 'Pr' | 'Bu'): BondDef[] {
     if (kind === 'H') return [{ a: center, b: id, o: 1 }];
     const n = N[kind];
     const L: BondDef[] = [{ a: center, b: id + '1', o: 1 }];

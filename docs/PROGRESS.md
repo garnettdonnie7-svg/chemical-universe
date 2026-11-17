@@ -1,16 +1,16 @@
-# 进度（PROGRESS）
+﻿# 进度（PROGRESS）
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-16，取代反应模块完成，等待确认）
+## 当前状态（2026-11-16，加成反应模块第 1 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（27 / 149）
+## 已完成的反应（32 / 149）
 
-取代反应模块 25 / 25 全部完成；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 5 / 20；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -39,14 +39,17 @@
 | S23 | `substitution/se2` | 双分子亲电取代（SE2，前面进攻） | 第 4 批 |
 | S24 | `substitution/se1` | 单分子亲电取代（SE1，两面分支） | 第 4 批 |
 | S25 | `substitution/si-substitution` | 硅中心亲核取代 | 第 4 批 |
+| A01 | `addition/hx-addition` | 烯烃加卤化氢（Markovnikov） | 加成第 1 批 |
+| A02 | `addition/acid-hydration` | 烯烃酸催化水合 | 加成第 1 批 |
+| A03 | `addition/halogen-addition` | 卤素加成（溴鎓离子，反式） | 加成第 1 批 |
+| A04 | `addition/halohydrin` | 卤醇生成（区域选择性） | 加成第 1 批 |
+| A05 | `addition/oxymercuration` | 羟汞化–脱汞（两阶段分支） | 加成第 1 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-取代反应模块已全部完成，按 CLAUDE.md 停下，等待确认后再开始下一个模块。
-
-- 下一个模块：加成反应（`addition`，A01–A20），按目录顺序，每批 4–6 个。原型 `mechanisms.html` 只覆盖取代反应，加成反应需要从头编写数据。
+加成反应第 2 批：A06 硼氢化–氧化、A07 共轭二烯 1,2-/1,4-加成、A08 HBr 自由基加成、A09 炔烃加卤化氢、A10 炔烃水合（按目录顺序，每批 4–6 个）。模块全部完成后停下等待确认。
 
 ## 已知问题
 
@@ -57,3 +60,5 @@
 - 引擎规定弯箭头必须从孤对电子或键出发、指向原子或键。原型中 SRN1、Sandmeyer、NBS 有从环中心或原子出发的箭头，已改为从键或不画出的单电子位点出发。
 - 1440 px 宽度下催化循环图在能量剖面图下方；≥1500 px 时两图并排。
 - `helpers.ts` 的 `SUBST.grow`、`XH2` 新增的可选参数默认值保持原构象，已完成反应不受影响。
+- 加成反应新增 `helpers.ts` 的 `alkenePair`（双键在 xz 平面、π 法向 +y 的 sp²→sp³ 构建器）；`SUBST` 增加 Bu。环己烯构建器 `cyclohexene` 暂放在 `addition/halogen-addition.ts` 中导出，A06 需要时再移到 helpers。
+- 部分视角下仍有原子前后遮挡（如 A02 C1 上的一个 H、A03 溴鎓离子中 C1 与 C6），可拖动旋转查看。
