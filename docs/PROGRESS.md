@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-16，加成反应模块第 3 批完成）
+## 当前状态（2026-11-16，加成反应模块第 4 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（40 / 149）
+## 已完成的反应（44 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 13 / 20；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 17 / 20；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -52,12 +52,16 @@
 | A11 | `addition/alkyne-hydroboration` | 炔烃硼氢化（硼氢化 / 烯醇→醛两阶段） | 加成第 3 批 |
 | A12 | `addition/cyanohydrin` | 氰醇生成（碱催化） | 加成第 3 批 |
 | A13 | `addition/acetal` | 缩醛生成（酸催化，7 个基元步骤） | 加成第 3 批 |
+| A14 | `addition/imine` | 亚胺生成（pH 4–5，6 个基元步骤） | 加成第 4 批 |
+| A15 | `addition/felkin-anh` | Felkin–Anh 与螯合控制（主 / 次 / 螯合三分支） | 加成第 4 批 |
+| A16 | `addition/michael` | 迈克尔加成 | 加成第 4 批 |
+| A17 | `addition/corey-chaykovsky` | 硫叶立德环氧化 | 加成第 4 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-加成反应第 4 批：A14 亚胺生成、A15 Felkin–Anh 与螯合控制、A16 迈克尔加成、A17 Corey–Chaykovsky；第 5 批（模块最后一批）：A18 Simmons–Smith、A19 二氯卡宾、A20 单线态 / 三线态卡宾。模块全部完成后停下等待确认。
+加成反应第 5 批（模块最后一批）：A18 Simmons–Smith、A19 二氯卡宾、A20 单线态 / 三线态卡宾。完成后停下等待确认。
 
 ## 已知问题
 
