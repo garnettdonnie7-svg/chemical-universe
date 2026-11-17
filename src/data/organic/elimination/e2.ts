@@ -3,14 +3,14 @@ import { D2R, fill1, fill2, tet3, vdot, vfrom, vlerp, vmul, vnorm } from '../../
 import { lp3, lp3Spec } from '../helpers.ts';
 
 type Pos = Record<string, Vec3>;
-type Slot = [number, 'ax' | 'eq'];
+export type Slot = [number, 'ax' | 'eq'];
 const Y: Vec3 = [0, 1, 0];
 /* chair cyclohexane in the xz plane: C1 (Cl), C2 (isopropyl), C5 (methyl) — menthane skeleton */
 const R0 = 1.446;
 const H0 = 0.25;
 const s = (k: number) => (k % 2 ? 1 : -1);
 /** ring carbon positions for chair conformer sgn (+1 = A, −1 = flipped B); flat[k] flattens Ck toward the mean plane */
-function ring(sgn: number, flat: Record<number, number> = {}): Pos {
+export function ring(sgn: number, flat: Record<number, number> = {}): Pos {
   const p: Pos = {};
   for (let k = 1; k <= 6; k++) {
     const th = (k - 1) * 60 * D2R;
@@ -20,7 +20,7 @@ function ring(sgn: number, flat: Record<number, number> = {}): Pos {
 }
 const nb = (k: number): [number, number] => [((k + 4) % 6) + 1, (k % 6) + 1];
 /** axial / equatorial directions at Ck */
-function axEq(p: Pos, k: number, sgn: number): { ax: Vec3; eq: Vec3 } {
+export function axEq(p: Pos, k: number, sgn: number): { ax: Vec3; eq: Vec3 } {
   const [a, b] = nb(k);
   const [u, v] = fill2(p['C' + k], p['C' + a], p['C' + b]);
   const up: Vec3 = vmul(Y, sgn * s(k));
@@ -30,21 +30,21 @@ function axEq(p: Pos, k: number, sgn: number): { ax: Vec3; eq: Vec3 } {
 const NEO: Record<string, Slot> = {
   Cl: [1, 'ax'], H1: [1, 'eq'], H2: [2, 'ax'], Ci: [2, 'eq'], H3a: [3, 'ax'], H3b: [3, 'eq'], H4a: [4, 'ax'], H4b: [4, 'eq'], H5: [5, 'ax'], Cm: [5, 'eq'], H6a: [6, 'ax'], H6b: [6, 'eq'],
 };
-const MEN_A: Record<string, Slot> = { ...NEO, Cl: [1, 'eq'], H1: [1, 'ax'] };
+export const MEN_A: Record<string, Slot> = { ...NEO, Cl: [1, 'eq'], H1: [1, 'ax'] };
 const flipSlots = (o: Record<string, Slot>): Record<string, Slot> => {
   const r: Record<string, Slot> = {};
   for (const k in o) r[k] = [o[k][0], o[k][1] === 'ax' ? 'eq' : 'ax'];
   return r;
 };
 const MEN_B = flipSlots(MEN_A);
-const LEN: Record<string, number> = { Cl: 1.8, Ci: 1.54, Cm: 1.53 };
+const LEN: Record<string, number> = { Cl: 1.8, Ci: 1.54, Cm: 1.53, Ox: 1.43 };
 
 /**
  * Build a conformer. alk = [Cα, Cβ] ring carbons becoming the alkene, m = progress (0 sp3 … 1 sp2);
  * gone = substituents leaving (Cl, the removed H) — they are placed separately by the caller.
  */
-let IPR_ROLL = 0; // isopropyl rotamer (deg); chosen per variant to keep clear of the base
-function build(slots: Record<string, Slot>, sgn: number, alk: [number, number] | null, m: number, gone: string[]): Pos {
+export let IPR_ROLL = 0; // isopropyl rotamer (deg); chosen per variant to keep clear of the base
+export function build(slots: Record<string, Slot>, sgn: number, alk: [number, number] | null, m: number, gone: string[]): Pos {
   const flat: Record<number, number> = {};
   if (alk) alk.forEach((k) => (flat[k] = m));
   const p = ring(sgn, flat);
@@ -106,7 +106,7 @@ function ethoxide(O: Vec3, out: Vec3, sideIn?: Vec3): Pos {
   return o;
 }
 
-const ATOMS: AtomDef[] = [
+export const ATOMS: AtomDef[] = [
   ...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'C' + k, el: 'C' })), { id: 'Cl', el: 'Cl' },
   ...['H1', 'H2', 'H3a', 'H3b', 'H4a', 'H4b', 'H5', 'H6a', 'H6b'].map((id) => ({ id, el: 'H' })),
   { id: 'Ci', el: 'C' }, { id: 'Hi', el: 'H' }, { id: 'Ci1', el: 'C' }, { id: 'Ci2', el: 'C' }, ...['Ci1', 'Ci2'].flatMap((C) => [1, 2, 3].map((j) => ({ id: 'H' + C + j, el: 'H' }))),

@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-17，消除反应模块第 1 批完成）
+## 当前状态（2026-11-17，消除反应模块第 2 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（51 / 149）
+## 已完成的反应（55 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 4 / 12；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 8 / 12；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -63,12 +63,16 @@
 | E02 | `elimination/e1` | E1（2-甲基-2-丁醇脱水，两分支） | 消除第 1 批 |
 | E03 | `elimination/e1cb` | E1cB（羟醛产物脱水） | 消除第 1 批 |
 | E04 | `elimination/zaitsev-hofmann` | Zaitsev / Hofmann（EtO⁻ / t-BuO⁻，四分支） | 消除第 1 批 |
+| E05 | `elimination/hofmann-elimination` | 霍夫曼消除（两分支） | 消除第 2 批 |
+| E06 | `elimination/cope-elimination` | Cope 消除 | 消除第 2 批 |
+| E07 | `elimination/ester-pyrolysis` | 酯热解（两分支） | 消除第 2 批 |
+| E08 | `elimination/chugaev` | Chugaev 消除 | 消除第 2 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-消除反应第 2 批：E05 霍夫曼消除、E06 Cope 消除、E07 酯热解、E08 Chugaev 消除；第 3 批：E09 硒氧化物消除、E10 α-消除、E11 邻二卤代物脱卤、E12 双重脱卤化氢。模块全部完成后停下等待确认。
+消除反应第 3 批（模块最后一批）：E09 硒氧化物消除、E10 α-消除、E11 邻二卤代物脱卤、E12 双重脱卤化氢。模块全部完成后停下等待确认。
 
 ## 已知问题
 
