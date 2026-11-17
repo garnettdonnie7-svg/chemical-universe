@@ -334,3 +334,35 @@ export const cyhexBonds = (o12: number): BondDef[] => [
   { a: 'C1', b: 'H1', o: 1 }, { a: 'C2', b: 'H2', o: 1 },
   ...['3', '4', '5', '6'].flatMap((k) => [{ a: 'C' + k, b: 'H' + k + 'a', o: 1 }, { a: 'C' + k, b: 'H' + k + 'b', o: 1 }]),
 ];
+
+/**
+ * cis-2-butene on the alkenePair core (C1 left, C2 at the origin, π normal +y): both methyls on the back slots,
+ * hydrogens in front. m1 / m2 = sp3 character, f = face of the added group, rot2 = rotation (deg) of C2's
+ * substituents about the C1–C2 axis (used for the stepwise, triplet pathway).
+ */
+export function cisButene(L: number, m1: number, m2: number, f = 1, rot2 = 0, trans = false): Record<string, Vec3> {
+  const g = alkenePair(L, m1, f, m2, f);
+  const Y: Vec3 = [0, 1, 0];
+  const p: Record<string, Vec3> = { C1: g.Ca, C2: g.Cb };
+  p.Cm1 = vfrom(g.Ca, g.a1, 1.5);
+  p.H1 = vfrom(g.Ca, g.a2, 1.09);
+  tet3(g.a1, Y, 30).forEach((h, k) => (p['Hm1' + (k + 1)] = vfrom(p.Cm1, h, 1.09)));
+  const [sMe, sH] = trans ? [g.b2, g.b1] : [g.b1, g.b2]; // trans: C2's methyl in front instead
+  p.Cm2 = vfrom(g.Cb, sMe, 1.5);
+  p.H2 = vfrom(g.Cb, sH, 1.09);
+  tet3(sMe, Y, 90).forEach((h, k) => (p['Hm2' + (k + 1)] = vfrom(p.Cm2, h, 1.09)));
+  if (rot2) {
+    const a = rot2 * D2R;
+    const rx = (v: Vec3): Vec3 => [v[0], v[1] * Math.cos(a) - v[2] * Math.sin(a), v[1] * Math.sin(a) + v[2] * Math.cos(a)];
+    ['Cm2', 'H2', 'Hm21', 'Hm22', 'Hm23'].forEach((k) => (p[k] = rx(p[k])));
+  }
+  return p;
+}
+export const BUTENE_ATOMS = [
+  ...['C1', 'C2', 'Cm1', 'Cm2'].map((id) => ({ id, el: 'C' })),
+  ...['H1', 'H2', 'Hm11', 'Hm12', 'Hm13', 'Hm21', 'Hm22', 'Hm23'].map((id) => ({ id, el: 'H' })),
+];
+export const buteneBonds = (o12: number): BondDef[] => [
+  { a: 'C1', b: 'C2', o: o12, ref: 'Cm1' }, { a: 'C1', b: 'Cm1', o: 1 }, { a: 'C1', b: 'H1', o: 1 }, { a: 'C2', b: 'Cm2', o: 1 }, { a: 'C2', b: 'H2', o: 1 },
+  ...['1', '2', '3'].flatMap((k) => [{ a: 'Cm1', b: 'Hm1' + k, o: 1 }, { a: 'Cm2', b: 'Hm2' + k, o: 1 }]),
+];

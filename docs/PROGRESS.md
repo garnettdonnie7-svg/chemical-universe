@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-16，加成反应模块第 4 批完成）
+## 当前状态（2026-11-17，加成反应模块完成，等待确认）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（44 / 149）
+## 已完成的反应（47 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 17 / 20；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -56,12 +56,17 @@
 | A15 | `addition/felkin-anh` | Felkin–Anh 与螯合控制（主 / 次 / 螯合三分支） | 加成第 4 批 |
 | A16 | `addition/michael` | 迈克尔加成 | 加成第 4 批 |
 | A17 | `addition/corey-chaykovsky` | 硫叶立德环氧化 | 加成第 4 批 |
+| A18 | `addition/simmons-smith` | Simmons–Smith 环丙烷化 | 加成第 5 批 |
+| A19 | `addition/dichlorocarbene` | 二氯卡宾加成 | 加成第 5 批 |
+| A20 | `addition/carbene-spin` | 单线态 / 三线态卡宾（两分支） | 加成第 5 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-加成反应第 5 批（模块最后一批）：A18 Simmons–Smith、A19 二氯卡宾、A20 单线态 / 三线态卡宾。完成后停下等待确认。
+加成反应模块已全部完成，按 CLAUDE.md 停下，等待确认后再开始下一个模块。
+
+- 下一个模块：消除反应（`elimination`，E01–E12），按目录顺序，每批 4–6 个。
 
 ## 已知问题
 
@@ -75,3 +80,4 @@
 - 加成反应新增 `helpers.ts` 的 `alkenePair`（双键在 xz 平面、π 法向 +y 的 sp²→sp³ 构建器）；`SUBST` 增加 Bu。环己烯构建器 `cyclohexene` / `CYHEX_ATOMS` / `cyhexBonds` 已移到 helpers（A03、A06 共用）。
 - 部分视角下仍有原子前后遮挡（如 A02 C1 上的一个 H、A03 溴鎓离子中 C1 与 C6），可拖动旋转查看。
 - 第 3 批原计划 A10–A14，A13 缩醛步骤多（21 个关键帧），A14 亚胺生成移到下一批。
+- `helpers.ts` 新增 `cisButene`（顺-2-丁烯，可选 C2 取代基旋转 / 反式）与 `cyclohexene`；仅新增导出，已完成反应不受影响。
