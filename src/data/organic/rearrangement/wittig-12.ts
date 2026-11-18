@@ -41,8 +41,8 @@ function phenyl(ipso: Vec3, d: Vec3, hint: Vec3): Pos {
   }
   return o;
 }
-/* the ring lies perpendicular to n (its p orbitals parallel to the benzylic p orbital) */
-const benzylic = (s: { I: Vec3; H: Vec3 }): Pos => ({ Cb, Hb2: vfrom(Cb, s.H, 1.09), ...phenyl(vfrom(Cb, s.I, 1.48), s.I, n) });
+/* ring plane perpendicular to n: its p orbitals parallel to the benzylic p orbital (conjugated) */
+const benzylic = (s: { I: Vec3; H: Vec3 }): Pos => ({ Cb, Hb2: vfrom(Cb, s.H, 1.09), ...phenyl(vfrom(Cb, s.I, 1.48), s.I, vcross(s.I, n)) });
 /* methyl: on O (reactant), free (radical pair, planar), on Cb (product) */
 const methyl = (C: Vec3, axis: Vec3, planar = 0): Pos => {
   const t = tet3(axis, Z, ME_ROLL);

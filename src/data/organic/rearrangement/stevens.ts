@@ -67,7 +67,7 @@ function phenyl(ipso: Vec3, d: Vec3, hint: Vec3): Pos {
   return o;
 }
 /* benzyl: Cb with ipso direction dI; H directions given explicitly */
-const benzyl = (Cb: Vec3, dI: Vec3, h1: Vec3, h2: Vec3): Pos => ({ Cb, Hb1: vfrom(Cb, h1, 1.09), Hb2: vfrom(Cb, h2, 1.09), ...phenyl(vfrom(Cb, dI, 1.5), dI, Z) });
+const benzyl = (Cb: Vec3, dI: Vec3, h1: Vec3, h2: Vec3, hint: Vec3 = Z): Pos => ({ Cb, Hb1: vfrom(Cb, h1, 1.09), Hb2: vfrom(Cb, h2, 1.09), ...phenyl(vfrom(Cb, dI, 1.5), dI, hint) });
 /* reactant: Cb on N */
 const CbR = vfrom(N, Y, 1.52);
 const tb = tet3(Y, Z, 0);
@@ -83,6 +83,8 @@ const CbM = vadd(vlerp(N, Ca, 0.5), vmul(vnorm(vadd(Y, n)), PAIR_UP));
 const iM = vnorm(vlerp(iI, iP, 0.5));
 const pM = vnorm(vsub(Ca, CbM));
 const qM = vnorm(vcross(iM, pM));
+/* benzyl radical: ring plane perpendicular to its p orbital (pM), i.e. conjugated; hint sign chosen closest to Z */
+const HINT_M = vdot(qM, Z) >= 0 ? qM : vmul(qM, -1);
 const hM = [vnorm(vadd(vmul(iM, -0.5), vmul(qM, 0.866))), vnorm(vadd(vmul(iM, -0.5), vmul(qM, -0.866)))];
 const orderH = (a: Vec3[], ref: Vec3[]) => (vdot(a[0], ref[0]) + vdot(a[1], ref[1]) >= vdot(a[1], ref[0]) + vdot(a[0], ref[1]) ? a : [a[1], a[0]]);
 const hMo = orderH(hM, hR);
@@ -104,12 +106,12 @@ const HaW = vfrom(OwP, vnorm(vsub(Ca, OwP)), 0.97);
 F.push({ ...base(caSp2), ...benzyl(CbR, iI, hR[0], hR[1]), ...water(OwP, Ca, HaW) });
 /* TS2 homolysis: N–Cb stretched, Cb flattening */
 const CbT = vfrom(N, Y, 2.15);
-F.push({ ...base(caSp2), ...benzyl(CbT, vnorm(vlerp(iI, iM, 0.5)), vnorm(vlerp(hR[0], hMo[0], 0.5)), vnorm(vlerp(hR[1], hMo[1], 0.5))), ...water(OwP, Ca, HaW) });
+F.push({ ...base(caSp2), ...benzyl(CbT, vnorm(vlerp(iI, iM, 0.5)), vnorm(vlerp(hR[0], hMo[0], 0.5)), vnorm(vlerp(hR[1], hMo[1], 0.5)), vnorm(vlerp(Z, HINT_M, 0.5))), ...water(OwP, Ca, HaW) });
 /* radical pair (solvent cage) */
-F.push({ ...base(caSp2), ...benzyl(CbM, iM, hMo[0], hMo[1]), ...water(OwP, Ca, HaW) });
+F.push({ ...base(caSp2), ...benzyl(CbM, iM, hMo[0], hMo[1], HINT_M), ...water(OwP, Ca, HaW) });
 /* TS3 recombination */
 const CbT3 = vfrom(Ca, dCbP, 2.3);
-F.push({ ...base({ Ck: vnorm(vlerp(caSp2.Ck, caP.Ck, 0.4)), Ha2: vnorm(vlerp(caSp2.Ha2, caP.Ha2, 0.4)) }, vnorm(vlerp(vmul(back, OK_SIDE), OK_P, TS3_F))), ...benzyl(CbT3, vnorm(vlerp(iM, iP, 0.5)), vnorm(vlerp(hMo[0], hPo[0], 0.5)), vnorm(vlerp(hMo[1], hPo[1], 0.5))), ...water(OwP, Ca, HaW) });
+F.push({ ...base({ Ck: vnorm(vlerp(caSp2.Ck, caP.Ck, 0.4)), Ha2: vnorm(vlerp(caSp2.Ha2, caP.Ha2, 0.4)) }, vnorm(vlerp(vmul(back, OK_SIDE), OK_P, TS3_F))), ...benzyl(CbT3, vnorm(vlerp(iM, iP, 0.5)), vnorm(vlerp(hMo[0], hPo[0], 0.5)), vnorm(vlerp(hMo[1], hPo[1], 0.5)), vnorm(vlerp(HINT_M, Z, 0.5))), ...water(OwP, Ca, HaW) });
 F.push({ ...base(caP, OK_P), ...benzyl(CbP, iP, hPo[0], hPo[1]), ...water(OwP, Ca, HaW) });
 
 const meAt = (p: string) => [{ id: p, el: 'C' }, ...['a', 'b', 'c'].map((s) => ({ id: p + s, el: 'H' }))];
