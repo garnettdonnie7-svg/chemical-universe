@@ -1,6 +1,6 @@
 // Shared builders for reaction data files (geometry of common fragments, standard orbitals).
 import type { BondDef, LpDef, LpMode, Lobe, Vec3 } from '../../engine/types.ts';
-import { D2R, basis, bent, fill2, tet3, vadd, vcross, vdot, vfrom, vlen, vlerp, vmul, vnorm, vsub } from '../../engine/geom.ts';
+import { D2R, basis, bent, fill1, fill2, tet3, vadd, vcross, vdot, vfrom, vlen, vlerp, vmul, vnorm, vsub } from '../../engine/geom.ts';
 
 /** three tetrahedral lone pairs on a terminal atom, pointing away from `from` */
 export const lp3 = (atom: string, from: string, hint: Vec3 = [0, 0, 1]): LpDef[] =>
@@ -366,3 +366,121 @@ export const buteneBonds = (o12: number): BondDef[] => [
   { a: 'C1', b: 'C2', o: o12, ref: 'Cm1' }, { a: 'C1', b: 'Cm1', o: 1 }, { a: 'C1', b: 'H1', o: 1 }, { a: 'C2', b: 'Cm2', o: 1 }, { a: 'C2', b: 'H2', o: 1 },
   ...['1', '2', '3'].flatMap((k) => [{ a: 'Cm1', b: 'Hm1' + k, o: 1 }, { a: 'Cm2', b: 'Hm2' + k, o: 1 }]),
 ];
+
+/* ---------- geometry kit for open-chain / ring structures (oxidation module onward) ---------- */
+type Pos = Record<string, Vec3>;
+/** distance constraint [a, b, length] */
+export type DistC = [string, string, number];
+export const lerpPos = (A: Pos, B: Pos, t: number): Pos => Object.fromEntries(Object.keys(A).map((k) => [k, vlerp(A[k], B[k] ?? A[k], t)]));
+
+/**
+ * Heavy-atom relaxation: bond lengths, 1–3 distances from ideal angles (120 deg at atoms carrying a bond
+ * shorter than 1.345 A, 105 deg inside `ring`, 109.5 deg otherwise, or `ang[atom]`), a soft repulsion between
+ * non-bonded atoms (`rep`, default 2.7 A) and optional distance-only constraints (`extra`, e.g. partial bonds
+ * of a transition state). Atoms in `fixed` do not move; atoms in `noAngle` get no angle terms.
+ */
+export function relax(
+  start: Pos,
+  bonds: DistC[],
+  o: { ring?: string[]; iters?: number; extra?: DistC[]; fixed?: string[]; noAngle?: string[]; ang?: Record<string, number>; rep?: number } = {},
+): Pos {
+  const ring = o.ring ?? [];
+  const extra = o.extra ?? [];
+  const fixed = new Set(o.fixed ?? []);
+  const rep = o.rep ?? 2.7;
+  const p: Pos = Object.fromEntries(Object.entries(start).map(([k, v]) => [k, [...v] as Vec3]));
+  const ids = Object.keys(p);
+  const nb: Record<string, [string, number][]> = {};
+  const dbl = new Set<string>();
+  bonds.forEach(([a, b, l]) => {
+    (nb[a] ??= []).push([b, l]);
+    (nb[b] ??= []).push([a, l]);
+    if (l < 1.345) [a, b].forEach((x) => dbl.add(x));
+  });
+  const cons: DistC[] = [...bonds, ...extra].map(([a, b, l]) => [a, b, l]);
+  const near = new Set<string>();
+  [...bonds, ...extra].forEach(([a, b]) => near.add(a + '|' + b).add(b + '|' + a));
+  for (const c in nb) {
+    if (o.noAngle?.includes(c)) continue;
+    const L = nb[c];
+    for (let i = 0; i < L.length; i++)
+      for (let j = i + 1; j < L.length; j++) {
+        const [a, la] = L[i];
+        const [b, lb] = L[j];
+        const inRing = ring.includes(c) && ring.includes(a) && ring.includes(b);
+        const th = (o.ang?.[c] ?? (dbl.has(c) ? 120 : inRing ? 105 : 109.5)) * D2R;
+        cons.push([a, b, Math.sqrt(la * la + lb * lb - 2 * la * lb * Math.cos(th))]);
+        near.add(a + '|' + b).add(b + '|' + a);
+      }
+  }
+  const move = (a: string, b: string, f: number, d: Vec3) => {
+    const fa = fixed.has(a);
+    const fb = fixed.has(b);
+    if (fa && fb) return;
+    const k = fa || fb ? 2 : 1;
+    if (!fa) p[a] = vadd(p[a], vmul(d, f * k));
+    if (!fb) p[b] = vsub(p[b], vmul(d, f * k));
+  };
+  for (let it = 0; it < (o.iters ?? 800); it++) {
+    for (const [a, b, l] of cons) {
+      const d = vsub(p[b], p[a]);
+      const r = vlen(d) || 1e-6;
+      move(a, b, (0.5 * (r - l)) / r, d);
+    }
+    for (let i = 0; i < ids.length; i++)
+      for (let j = i + 1; j < ids.length; j++) {
+        const a = ids[i];
+        const b = ids[j];
+        if (near.has(a + '|' + b)) continue;
+        const d = vsub(p[b], p[a]);
+        const r = vlen(d) || 1e-6;
+        if (r < rep) move(a, b, (0.25 * (r - rep)) / r, d);
+      }
+  }
+  return p;
+}
+
+/**
+ * Adds hydrogens to heavy-atom positions. `hs` maps a parent atom to its hydrogen ids; `heavy` lists the
+ * heavy-atom bonds of this structure (neighbour lists come from it). Directions: 3 heavy neighbours → fill1;
+ * 2 heavy + 1 H → fill1 (trigonal or the 4th tetrahedral slot); 2 heavy + 2 H → fill2; 1 heavy + 3 H →
+ * staggered methyl; 1 heavy + 1 H (O–H) → 107 deg off the bond, azimuth `hint`. `memo` keeps the H assignment
+ * continuous from frame to frame (pass the same object for every frame of a reaction).
+ */
+export function addH(p: Pos, heavy: [string, string][], hs: Record<string, string[]>, memo: Record<string, Vec3>, hint: Record<string, Vec3> = {}): Pos {
+  const o: Pos = { ...p };
+  const nb: Record<string, string[]> = {};
+  heavy.forEach(([a, b]) => {
+    (nb[a] ??= []).push(b);
+    (nb[b] ??= []).push(a);
+  });
+  for (const c in hs) {
+    const H = hs[c];
+    const N = (nb[c] ?? []).map((k) => p[k]);
+    const len = c[0] === 'O' ? 0.97 : c[0] === 'N' ? 1.01 : 1.09;
+    let dirs: Vec3[] = [];
+    if (H.length === 1 && N.length >= 2) dirs = [fill1(p[c], ...N)];
+    else if (H.length === 2 && N.length === 2) dirs = fill2(p[c], N[0], N[1]);
+    else if (H.length === 3 && N.length === 1) {
+      const d = vnorm(vsub(p[c], N[0]));
+      let best = tet3(d, [0, 1, 0], 0);
+      let bs = -Infinity;
+      for (let r = 0; r < 120; r += 5) {
+        const t = tet3(d, [0, 1, 0], r);
+        const sc = t.reduce((s, x, i) => s + (memo[H[i]] ? vdot(x, memo[H[i]]) : 0), 0) - (memo[H[0]] ? 0 : Math.abs(r - 60) * 1e-3);
+        if (sc > bs) [bs, best] = [sc, t];
+      }
+      dirs = best;
+    } else if (H.length === 1 && N.length === 1) {
+      const ax = vnorm(vsub(p[c], N[0]));
+      const want = memo[H[0]] ?? hint[H[0]] ?? [0, 1, 0];
+      dirs = [bent(ax, vsub(want, vmul(ax, vdot(want, ax))), 180 - 107)];
+    } else throw new Error(`addH: unsupported centre ${c} (${N.length} heavy, ${H.length} H)`);
+    if (dirs.length === 2 && memo[H[0]] && vdot(dirs[0], memo[H[0]]) + vdot(dirs[1], memo[H[1]]) < vdot(dirs[1], memo[H[0]]) + vdot(dirs[0], memo[H[1]])) dirs = [dirs[1], dirs[0]];
+    H.forEach((h, i) => {
+      o[h] = vfrom(p[c], dirs[i], len);
+      memo[h] = dirs[i];
+    });
+  }
+  return o;
+}
