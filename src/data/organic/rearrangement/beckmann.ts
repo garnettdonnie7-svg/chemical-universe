@@ -314,3 +314,5 @@ const rx: Reaction = {
   ],
 };
 export default rx;
+/* building blocks reused by the Schmidt reaction (same nitrilium → lactam sequence) */
+export { F as BECKMANN_POS, ring as beckmannRing, N6 as BECKMANN_N6 };

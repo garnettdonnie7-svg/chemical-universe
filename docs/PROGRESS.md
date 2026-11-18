@@ -2,15 +2,15 @@
 
 每次新会话先读本文件，从“下一批计划”继续。
 
-## 当前状态（2026-11-17，重排反应第 2 批完成）
+## 当前状态（2026-11-18，重排反应第 3 批完成）
 
 - 站点框架：首页（星空 + 学科星球，prefers-reduced-motion 时静止）、有机化学总览（各模块进度、跨模块相关反应）、反应查看页（3D / 能量剖面 / 催化循环 / 分步说明 / 影响因素 / 图层 / PNG 导出）、全站搜索。
 - 通用引擎：`src/engine/`（关键帧插值、分支路径、催化循环、光激发标记、影响因素切换；切换反应时释放 geometry / material / texture；查看页与 three.js 按需加载）。
 - 校验：`npm run validate`；e2e：`npm run test:e2e`（截图在 `tests/screenshots/`，不提交）。
 
-## 已完成的反应（67 / 149）
+## 已完成的反应（71 / 149）
 
-取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 12 / 12 全部完成；重排反应模块 8 / 15；另有试点 P01、M04。
+取代反应模块 25 / 25 全部完成；加成反应模块 20 / 20 全部完成；消除反应模块 12 / 12 全部完成；重排反应模块 12 / 15；另有试点 P01、M04。
 
 | 编号 | id | 名称 | 批次 |
 |---|---|---|---|
@@ -79,13 +79,16 @@
 | R06 | `rearrangement/wolff` | Wolff 重排（光解，协同迁移至烯酮） | 重排第 2 批 |
 | R07 | `rearrangement/beckmann` | Beckmann 重排（环己酮肟 → 己内酰胺） | 重排第 2 批 |
 | R08 | `rearrangement/hofmann-rearrangement` | Hofmann 重排（N-溴代酰胺 → 异氰酸酯） | 重排第 2 批 |
+| R09 | `rearrangement/curtius` | Curtius 重排（热，协同） | 重排第 3 批 |
+| R10 | `rearrangement/schmidt` | Schmidt 反应（亚胺重氮离子 → 己内酰胺） | 重排第 3 批 |
+| R11 | `rearrangement/baeyer-villiger` | Baeyer–Villiger 氧化（Criegee 中间体） | 重排第 3 批 |
+| R12 | `rearrangement/hock` | Hock 重排（异丙苯法，6 个基元步骤） | 重排第 3 批 |
 | P01 | `pericyclic/diels-alder` | Diels–Alder 反应（内型 / 外型分支） | 阶段 1 |
 | M04 | `organometallic/suzuki` | 铃木偶联（含催化循环） | 阶段 1 |
 
 ## 下一批计划
 
-- 重排第 3 批：R09 Curtius、R10 Schmidt、R11 Baeyer–Villiger、R12 Hock（按目录顺序）。
-- 之后：R13–R15（Fries、Stevens、[1,2]-Wittig）；重排模块完成后停下等待确认。
+- 重排第 4 批（模块最后一批）：R13 Fries、R14 Stevens、R15 [1,2]-Wittig。完成后重排模块结束，停下等待确认。
 
 ## 已知问题
 
@@ -102,3 +105,4 @@
 - `helpers.ts` 新增 `cisButene`（顺-2-丁烯，可选 C2 取代基旋转 / 反式）与 `cyclohexene`；仅新增导出，已完成反应不受影响。
 - `elimination/e2.ts` 导出了椅式构建函数（`ring`、`axEq`、`build`、`MEN_A`、`ATOMS`），供 E08 复用。
 - R03 的七元环由六元椅式与起伏七边形线性插值得到，中间帧键角为示意。
+- `rearrangement/beckmann.ts` 额外导出了环几何（`BECKMANN_POS`、`beckmannRing`、`BECKMANN_N6`），供 R10、R11 复用；R07 数据本身不变。
