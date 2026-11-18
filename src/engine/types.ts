@@ -164,8 +164,8 @@ export interface CycleNode {
   label: string;
   /** e.g. "Pd(0)" */
   ox: string;
-  /** valence electron count */
-  e: number;
+  /** valence electron count (omit where it is not meaningful, e.g. a metal surface) */
+  e?: number;
   /** energy-profile x position at which the cycle sits in this node */
   ep: number;
 }

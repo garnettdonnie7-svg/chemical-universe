@@ -54,7 +54,7 @@ export class CycleView {
       lines.forEach((t, k) => {
         s += `<text x="${x.toFixed(1)}" y="${(y - h / 2 + 12 + k * 11).toFixed(1)}" text-anchor="middle">${esc(t)}</text>`;
       });
-      s += `<text x="${x.toFixed(1)}" y="${(y + h / 2 - 4).toFixed(1)}" text-anchor="middle" class="ox">${esc(nd.ox)} · ${nd.e} e⁻</text></g>`;
+      s += `<text x="${x.toFixed(1)}" y="${(y + h / 2 - 4).toFixed(1)}" text-anchor="middle" class="ox">${esc(nd.ox)}${nd.e !== undefined ? ` · ${nd.e} e⁻` : ''}</text></g>`;
     });
     s += '</svg>';
     this.host.innerHTML = s;
