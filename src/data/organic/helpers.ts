@@ -476,7 +476,7 @@ export function addH(p: Pos, heavy: [string, string][], hs: Record<string, strin
       const want = memo[H[0]] ?? hint[H[0]] ?? [0, 1, 0];
       dirs = [bent(ax, vsub(want, vmul(ax, vdot(want, ax))), 180 - 107)];
     } else throw new Error(`addH: unsupported centre ${c} (${N.length} heavy, ${H.length} H)`);
-    if (dirs.length === 2 && memo[H[0]] && vdot(dirs[0], memo[H[0]]) + vdot(dirs[1], memo[H[1]]) < vdot(dirs[1], memo[H[0]]) + vdot(dirs[0], memo[H[1]])) dirs = [dirs[1], dirs[0]];
+    if (dirs.length === 2 && memo[H[0]] && memo[H[1]] && vdot(dirs[0], memo[H[0]]) + vdot(dirs[1], memo[H[1]]) < vdot(dirs[1], memo[H[0]]) + vdot(dirs[0], memo[H[1]])) dirs = [dirs[1], dirs[0]];
     H.forEach((h, i) => {
       o[h] = vfrom(p[c], dirs[i], len);
       memo[h] = dirs[i];
