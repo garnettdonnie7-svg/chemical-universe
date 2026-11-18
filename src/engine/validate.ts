@@ -72,9 +72,11 @@ export function validateReaction(rx: Reaction, opts: { module: string; file: str
         if (b && !(b[0] in C.idx && b[1] in C.idx)) err(tag + `箭头 ${a.id} 引用了不存在的原子`);
       });
       if (a.to.atom !== undefined && !(a.to.atom in C.idx)) err(tag + `箭头 ${a.id} 的终点原子不存在`);
-      if (a.half && a.from.lp !== undefined) {
+      // a two-electron (full) arrow cannot start from a single electron; a fish-hook may start from a
+      // single electron or move one electron of a lone pair (e.g. homolysis / SET-type steps)
+      if (!a.half && a.from.lp !== undefined) {
         const lp = R.lps[C.lpIdx[a.from.lp]];
-        if (lp && lp.e !== 1) err(tag + `鱼钩箭头 ${a.id} 应从单电子出发`);
+        if (lp && lp.e === 1) err(tag + `双电子箭头 ${a.id} 不能从单电子出发（应改用鱼钩箭头）`);
       }
     });
     R.orbitals.forEach((o) =>
