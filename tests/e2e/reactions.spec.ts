@@ -88,6 +88,8 @@ test('PNG export downloads a PNG of the current frame', async ({ page }) => {
 });
 
 test('switching reactions releases GPU resources', async ({ page }) => {
+  // two full cycles over every implemented reaction and keyframe: the run time grows with the catalog
+  test.setTimeout(600000);
   const w = watchErrors(page);
   const all = implemented();
   await openReaction(page, all[0].module, all[0].id);
