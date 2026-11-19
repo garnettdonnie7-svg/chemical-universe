@@ -157,7 +157,7 @@ function body(path: Path): Omit<ReactionBody, 'view'> & { view: ReactionBody['vi
     { a: target, b: 'Hb1', o: 0 }, { a: path === 'enone14' ? 'C2' : 'O', b: 'Hm', o: 0 },
   ];
   const lps: LpDef[] = [
-    { id: 'o1', atom: 'O', away: 'C1', ang: 60, az: 90, ref: 'C2' }, { id: 'o2', atom: 'O', away: 'C1', ang: 60, az: 270, ref: 'C2' },
+    { id: 'o1', atom: 'O', away: 'C1', ang: 60, az: 0, ref: 'C2' }, { id: 'o2', atom: 'O', away: 'C1', ang: 60, az: 180, ref: 'C2' },
     { id: 'o3', atom: 'O', away: 'C1', ang: 0, on: 0 },
     { id: 'om1', atom: 'Om', tet: ['Cm', 'Hm'], k: 0 }, { id: 'om2', atom: 'Om', tet: ['Cm', 'Hm'], k: 1 }, { id: 'om3', atom: 'Om', toward: 'Hm', on: 0 },
     ...(path === 'luche' ? [{ id: 'ob1', atom: 'Ob', tet: ['B', 'Cb'] as [string, string], k: 0 as const }, { id: 'ob2', atom: 'Ob', tet: ['B', 'Cb'] as [string, string], k: 1 as const }] : []),
@@ -203,10 +203,10 @@ function body(path: Path): Omit<ReactionBody, 'view'> & { view: ReactionBody['vi
   const sub = enone ? '2-环己烯酮' : '环己酮';
   const prod = path === 'ketone' ? '环己醇' : path === 'luche' ? '环己-2-烯-1-醇' : '环己酮';
   const LP_I: Record<string, LpMode> = path === 'enone14'
-    ? { o1: { away: 'C1', ang: 60, az: 90, ref: 'C2' }, o2: { away: 'C1', ang: 60, az: 270, ref: 'C2' }, o3: { away: 'C1', ang: 0 } }
+    ? { o1: { away: 'C1', ang: 60, az: 0, ref: 'C2' }, o2: { away: 'C1', ang: 60, az: 180, ref: 'C2' }, o3: { away: 'C1', ang: 0 } }
     : { o1: { away: 'C1', ang: 70.5, az: 0, ref: target === 'C1' ? 'Hb1' : 'C2' }, o2: { away: 'C1', ang: 70.5, az: 120, ref: 'Hb1' }, o3: { away: 'C1', ang: 70.5, az: 240, ref: 'Hb1' } };
   const LP_P: Record<string, LpMode> = path === 'enone14'
-    ? { o1: { away: 'C1', ang: 60, az: 90, ref: 'C2' }, o2: { away: 'C1', ang: 60, az: 270, ref: 'C2' }, om1: { away: 'Cm', ang: 70.5, az: 0 }, om2: { away: 'Cm', ang: 70.5, az: 120 }, om3: { away: 'Cm', ang: 70.5, az: 240 } }
+    ? { o1: { away: 'C1', ang: 60, az: 0, ref: 'C2' }, o2: { away: 'C1', ang: 60, az: 180, ref: 'C2' }, om1: { away: 'Cm', ang: 70.5, az: 0 }, om2: { away: 'Cm', ang: 70.5, az: 120 }, om3: { away: 'Cm', ang: 70.5, az: 240 } }
     : { o1: { tet: ['C1', 'Hm'], k: 0 }, o2: { tet: ['C1', 'Hm'], k: 1 }, om1: { away: 'Cm', ang: 70.5, az: 0 }, om2: { away: 'Cm', ang: 70.5, az: 120 }, om3: { away: 'Cm', ang: 70.5, az: 240 } };
   const qR = path === 'luche' ? { B: '−' } : { B: '−' };
   const keyframes: Keyframe[] = [

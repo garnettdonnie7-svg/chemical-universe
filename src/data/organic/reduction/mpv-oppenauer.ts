@@ -89,7 +89,7 @@ F[5] = Object.fromEntries(Object.keys(F[4]).map((k) => [k, vlerp(F[4][k], F[6][k
 
 const LP_I1: Record<string, LpMode> = { o1: { tet: ['C1', 'Al'], k: 0 }, oi1: { tet: ['Al', 'Ci'], k: 0 }, oi2: { tet: ['Al', 'Ci'], k: 1 } };
 const LP_I2: Record<string, LpMode> = { o1: { tet: ['C1', 'Al'], k: 0 }, o2: { tet: ['C1', 'Al'], k: 1 }, oi1: { opp: ['Al', 'Ci'] }, oi2: { tet: ['Al', 'Ci'], k: 1 } };
-const LP_P: Record<string, LpMode> = { o1: { tet: ['C1', 'Al'], k: 0 }, o2: { tet: ['C1', 'Al'], k: 1 }, oi1: { away: 'Ci', ang: 60, az: 90, ref: 'Cma' }, oi2: { away: 'Ci', ang: 60, az: 270, ref: 'Cma' } };
+const LP_P: Record<string, LpMode> = { o1: { tet: ['C1', 'Al'], k: 0 }, o2: { tet: ['C1', 'Al'], k: 1 }, oi1: { away: 'Ci', ang: 60, az: 0, ref: 'Cma' }, oi2: { away: 'Ci', ang: 60, az: 180, ref: 'Cma' } };
 const OM: Record<string, LpMode> = { om11: { tet: ['Al', 'Cx1'], k: 0 }, om12: { tet: ['Al', 'Cx1'], k: 1 }, om21: { tet: ['Al', 'Cx2'], k: 0 }, om22: { tet: ['Al', 'Cx2'], k: 1 } };
 const CH2 = ['2', '3', '4', '5', '6'];
 const rx: Reaction = {
@@ -114,7 +114,7 @@ const rx: Reaction = {
     { a: 'Al', b: 'O', o: 0 }, { a: 'C1', b: 'Hh', o: 0 },
   ],
   lps: [
-    { id: 'o1', atom: 'O', away: 'C1', ang: 60, az: 90, ref: 'C2' }, { id: 'o2', atom: 'O', away: 'C1', ang: 60, az: 270, ref: 'C2' },
+    { id: 'o1', atom: 'O', away: 'C1', ang: 60, az: 0, ref: 'C2' }, { id: 'o2', atom: 'O', away: 'C1', ang: 60, az: 180, ref: 'C2' },
     { id: 'oi1', atom: 'Oi', tet: ['Al', 'Ci'], k: 0 }, { id: 'oi2', atom: 'Oi', tet: ['Al', 'Ci'], k: 1 },
     { id: 'om11', atom: 'Om1', tet: ['Al', 'Cx1'], k: 0 }, { id: 'om12', atom: 'Om1', tet: ['Al', 'Cx1'], k: 1 },
     { id: 'om21', atom: 'Om2', tet: ['Al', 'Cx2'], k: 0 }, { id: 'om22', atom: 'Om2', tet: ['Al', 'Cx2'], k: 1 },

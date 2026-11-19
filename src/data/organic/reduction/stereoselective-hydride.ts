@@ -177,7 +177,7 @@ function body(path: Path): Partial<ReactionBody> {
     netCharge: -1,
     atoms, bonds, keyframes,
     lps: [
-      { id: 'o1', atom: 'O', away: 'C1', ang: 60, az: 90, ref: 'C2' }, { id: 'o2', atom: 'O', away: 'C1', ang: 60, az: 270, ref: 'C2' }, { id: 'o3', atom: 'O', away: 'C1', ang: 0, on: 0 },
+      { id: 'o1', atom: 'O', away: 'C1', ang: 60, az: 0, ref: 'C2' }, { id: 'o2', atom: 'O', away: 'C1', ang: 60, az: 180, ref: 'C2' }, { id: 'o3', atom: 'O', away: 'C1', ang: 0, on: 0 },
       { id: 'om1', atom: 'Om', tet: ['Cm', 'Hm'], k: 0 }, { id: 'om2', atom: 'Om', tet: ['Cm', 'Hm'], k: 1 }, { id: 'om3', atom: 'Om', toward: 'Hm', on: 0 },
     ],
     profile: {

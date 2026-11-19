@@ -201,7 +201,7 @@ const LP_POZ: Record<string, LpMode> = {
   oc1: { tet: ['Oa', 'Ob'], k: 0 }, oc2: { tet: ['Oa', 'Ob'], k: 1 },
 };
 const LP_CO: Record<string, LpMode> = {
-  oa1: { opp: ['C1', 'Oc'] }, ob1: { away: 'C2', ang: 60, az: 90, ref: 'C3' }, ob2: { away: 'C2', ang: 60, az: 270, ref: 'C3' },
+  oa1: { opp: ['C1', 'Oc'] }, ob1: { away: 'C2', ang: 60, az: 0, ref: 'C3' }, ob2: { away: 'C2', ang: 60, az: 180, ref: 'C3' },
   oc1: { away: 'Oa', ang: 70.5, az: 0, ref: 'C1' }, oc2: { away: 'Oa', ang: 70.5, az: 120, ref: 'C1' }, oc3: { away: 'Oa', ang: 70.5, az: 240, ref: 'C1' },
 };
 const LP_SOZ: Record<string, LpMode> = {
@@ -209,8 +209,8 @@ const LP_SOZ: Record<string, LpMode> = {
   oc1: { tet: ['Oa', 'C2'], k: 0 }, oc2: { tet: ['Oa', 'C2'], k: 1 }, s1: { toward: 'Oc' }, s2: { opp: ['Cs1', 'Cs2', 'Oc'] },
 };
 const LP_P: Record<string, LpMode> = {
-  oa1: { away: 'C1', ang: 60, az: 90, ref: 'C6' }, oa2: { away: 'C1', ang: 60, az: 270, ref: 'C6' },
-  ob1: { away: 'C2', ang: 60, az: 90, ref: 'C3' }, ob2: { away: 'C2', ang: 60, az: 270, ref: 'C3' },
+  oa1: { away: 'C1', ang: 60, az: 0, ref: 'C6' }, oa2: { away: 'C1', ang: 60, az: 180, ref: 'C6' },
+  ob1: { away: 'C2', ang: 60, az: 0, ref: 'C3' }, ob2: { away: 'C2', ang: 60, az: 180, ref: 'C3' },
   oc1: { away: 'S', ang: 70.5, az: 0, ref: 'Cs1' }, oc2: { away: 'S', ang: 70.5, az: 120, ref: 'Cs1' }, oc3: { away: 'S', ang: 70.5, az: 240, ref: 'Cs1' },
   s2: { opp: ['Cs1', 'Cs2', 'Oc'] },
 };
@@ -238,7 +238,7 @@ const rx: Reaction = {
     { a: 'S', b: 'Oc', o: 0 },
   ],
   lps: [
-    { id: 'oa1', atom: 'Oa', away: 'Oc', ang: 60, az: 90, ref: 'Ob' }, { id: 'oa2', atom: 'Oa', away: 'Oc', ang: 60, az: 270, ref: 'Ob' },
+    { id: 'oa1', atom: 'Oa', away: 'Oc', ang: 60, az: 0, ref: 'Ob' }, { id: 'oa2', atom: 'Oa', away: 'Oc', ang: 60, az: 180, ref: 'Ob' },
     { id: 'ob1', atom: 'Ob', away: 'Oc', ang: 70.5, az: 0, ref: 'Oa' }, { id: 'ob2', atom: 'Ob', away: 'Oc', ang: 70.5, az: 120, ref: 'Oa' }, { id: 'ob3', atom: 'Ob', toward: 'C2' },
     { id: 'oc1', atom: 'Oc', opp: ['Oa', 'Ob'] }, { id: 'oc2', atom: 'Oc', perp: ['Oa', 'Ob'], on: 0 }, { id: 'oc3', atom: 'Oc', toward: 'C2', on: 0 },
     { id: 's1', atom: 'S', tet: ['Cs1', 'Cs2'], k: 0 }, { id: 's2', atom: 'S', tet: ['Cs1', 'Cs2'], k: 1 },

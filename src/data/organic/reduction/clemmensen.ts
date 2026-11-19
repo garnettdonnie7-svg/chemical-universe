@@ -134,7 +134,7 @@ const rx: Reaction = {
   ],
   centers: { ring: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] },
   lps: [
-    { id: 'o1', atom: 'O', away: 'C7', ang: 60, az: 90, ref: 'C1' }, { id: 'o2', atom: 'O', away: 'C7', ang: 60, az: 270, ref: 'C1' }, { id: 'o3', atom: 'O', toward: 'Ha', on: 0 },
+    { id: 'o1', atom: 'O', away: 'C7', ang: 60, az: 0, ref: 'C1' }, { id: 'o2', atom: 'O', away: 'C7', ang: 60, az: 180, ref: 'C1' }, { id: 'o3', atom: 'O', toward: 'Ha', on: 0 },
     { id: 'zn1', atom: 'Zn1', toward: 'C7' }, { id: 'zn2', atom: 'Zn2', toward: 'C7' },
     ...lpCl('a'), ...lpCl('b'), ...lpCl('c'), ...lpCl('d'),
   ],

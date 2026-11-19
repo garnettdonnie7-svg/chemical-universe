@@ -198,7 +198,7 @@ function body(path: Path): Partial<ReactionBody> {
     { a: 'C7', b: 'HA', o: 0 }, { a: 'C7', b: 'HB', o: 0 }, { a: 'O1', b: 'AlA', o: 0 }, { a: 'O1', b: 'AlB', o: 0 },
   ];
   const lps: LpDef[] = [
-    { id: 'o1', atom: 'O1', away: 'C7', ang: 60, az: 90, ref: 'C1' }, { id: 'o2', atom: 'O1', away: 'C7', ang: 60, az: 270, ref: 'C1' },
+    { id: 'o1', atom: 'O1', away: 'C7', ang: 60, az: 0, ref: 'C1' }, { id: 'o2', atom: 'O1', away: 'C7', ang: 60, az: 180, ref: 'C1' },
     { id: 'o3', atom: 'O1', away: 'AlA', ang: 0, on: 0 },
     ...(ester
       ? [{ id: 'x1', atom: 'O2', tet: ['C7', 'Ce1'] as [string, string], k: 0 as const }, { id: 'x2', atom: 'O2', tet: ['C7', 'Ce1'] as [string, string], k: 1 as const }, { id: 'x3', atom: 'O2', away: 'Ce1', ang: 0, on: 0 }]
@@ -221,7 +221,7 @@ function body(path: Path): Partial<ReactionBody> {
     { id: 'c1', from: { bond: ['AlB', 'HB'] }, to: { bond: ['C7', 'HB'] }, side: [1, 0, 0], bend: 0.45 },
   ];
   const tet: Record<string, LpMode> = { o1: { tet: ['C7', 'AlA'], k: 0 }, o2: { tet: ['C7', 'AlA'], k: 1 } };
-  const ald: Record<string, LpMode> = { o1: { away: 'C7', ang: 60, az: 90, ref: 'C1' }, o2: { away: 'C7', ang: 60, az: 270, ref: 'C1' } };
+  const ald: Record<string, LpMode> = { o1: { away: 'C7', ang: 60, az: 0, ref: 'C1' }, o2: { away: 'C7', ang: 60, az: 180, ref: 'C1' } };
   const etO: Record<string, LpMode> = { x1: { away: 'Ce1', ang: 70.5, az: 0 }, x2: { away: 'Ce1', ang: 70.5, az: 120 }, x3: { away: 'Ce1', ang: 70.5, az: 240 } };
   const prodB: Record<string, LpMode> = { o1: { tet: ['C7', 'AlB'], k: 0 }, o2: { tet: ['C7', 'AlB'], k: 1 } };
   const oAl: Record<string, LpMode> = { o1: { away: 'AlA', ang: 70.5, az: 0 }, o2: { away: 'AlA', ang: 70.5, az: 120 }, o3: { away: 'AlA', ang: 70.5, az: 240 } };

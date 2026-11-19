@@ -77,7 +77,7 @@ const rx: Reaction = {
       text: '热反应一般认为是协同的：反应中检测不到酰基氮烯的捕获产物。迁移基团的构型保持。',
     },
     {
-      title: '异氰酸苯酯 + N₂（Isocyanate）', pos: P, bonds: { 'C-P1': 0, 'N1-P1': 1, 'N1-N2': 0, 'C-N1': 2 }, lp: { nA: 0, n2L: 1 }, lpSpec: { nB: { opp: ['C', 'P1'] }, o1: { away: 'C', ang: 60, az: 90, ref: 'N1' }, o2: { away: 'C', ang: 60, az: 270, ref: 'N1' } }, ep: 1,
+      title: '异氰酸苯酯 + N₂（Isocyanate）', pos: P, bonds: { 'C-P1': 0, 'N1-P1': 1, 'N1-N2': 0, 'C-N1': 2 }, lp: { nA: 0, n2L: 1 }, lpSpec: { nB: { opp: ['C', 'P1'] }, o1: { away: 'C', ang: 60, az: 90, ref: 'P1' }, o2: { away: 'C', ang: 60, az: 270, ref: 'P1' } }, ep: 1,
       text: '放出 N₂ 推动反应不可逆。异氰酸酯随后被水、醇或胺捕获。',
     },
   ],

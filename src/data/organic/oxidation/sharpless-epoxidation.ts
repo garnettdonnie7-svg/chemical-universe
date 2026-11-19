@@ -177,7 +177,7 @@ const rx: Reaction = {
     { id: 'to1a', atom: 'To1', tet: ['Ti', 'Ct1'], k: 0 }, { id: 'to1b', atom: 'To1', tet: ['Ti', 'Ct1'], k: 1 },
     { id: 'to2a', atom: 'To2', tet: ['Ti', 'Ct2'], k: 0 }, { id: 'to2b', atom: 'To2', tet: ['Ti', 'Ct2'], k: 1 },
     ...['1', '2'].flatMap((k) => [
-      { id: 'oc' + k + 'a', atom: 'Oc' + k, away: 'Ce' + k, ang: 60, az: 90, ref: 'Oo' + k }, { id: 'oc' + k + 'b', atom: 'Oc' + k, away: 'Ce' + k, ang: 60, az: 270, ref: 'Oo' + k },
+      { id: 'oc' + k + 'a', atom: 'Oc' + k, away: 'Ce' + k, ang: 60, az: 0, ref: 'Oo' + k }, { id: 'oc' + k + 'b', atom: 'Oc' + k, away: 'Ce' + k, ang: 60, az: 180, ref: 'Oo' + k },
       { id: 'oo' + k + 'a', atom: 'Oo' + k, tet: ['Ce' + k, 'Cm' + k] as [string, string], k: 0 as const }, { id: 'oo' + k + 'b', atom: 'Oo' + k, tet: ['Ce' + k, 'Cm' + k] as [string, string], k: 1 as const },
     ]),
     { id: 'oal1', atom: 'Oal', tet: ['Ti', 'C1'], k: 0 }, { id: 'oal2', atom: 'Oal', tet: ['Ti', 'C1'], k: 1 },

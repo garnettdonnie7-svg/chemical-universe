@@ -113,7 +113,7 @@ const rx: Reaction = {
       text: '苯基桥连 C 与 N。迁移基团构型保持：手性烷基迁移后手性碳的构型不变。一般认为不经游离的酰基氮烯（存在争议的细节见影响因素）。',
     },
     {
-      title: '异氰酸苯酯 + Br⁻（Isocyanate）', pos: F[4], bonds: { 'C-P1': 0, 'N-P1': 1, 'N-Br': 0, 'C-N': 2 }, lp: { nA: 0, br4: 1 }, lpSpec: { nB: { opp: ['C', 'P1'] }, o1: { away: 'C', ang: 60, az: 90, ref: 'N' }, o2: { away: 'C', ang: 60, az: 270, ref: 'N' } }, q: { Br: '−' }, ep: 1,
+      title: '异氰酸苯酯 + Br⁻（Isocyanate）', pos: F[4], bonds: { 'C-P1': 0, 'N-P1': 1, 'N-Br': 0, 'C-N': 2 }, lp: { nA: 0, br4: 1 }, lpSpec: { nB: { opp: ['C', 'P1'] }, o1: { away: 'C', ang: 60, az: 90, ref: 'P1' }, o2: { away: 'C', ang: 60, az: 270, ref: 'P1' } }, q: { Br: '−' }, ep: 1,
       text: '得到异氰酸酯 Ph–N=C=O。在碱性水溶液中，水（HO⁻）加到 C 上生成氨基甲酸，后者自发脱去 CO₂，得到少一个碳的苯胺。',
     },
   ],

@@ -140,7 +140,7 @@ const LP_ADD: Record<string, LpMode> = { o11: { tet: ['C7', 'Al'], k: 0 } };
 const LP_T: Record<string, LpMode> = { o11: { tet: ['C7', 'Al'], k: 0 }, o12: { tet: ['C7', 'Al'], k: 1 } };
 const LP_HA: Record<string, LpMode> = { o11: { tet: ['C7', 'Hw1'], k: 0 }, o12: { tet: ['C7', 'Hw1'], k: 1 }, ow1: { tet: ['Al', 'Hw2'], k: 0 }, ow2: { tet: ['Al', 'Hw2'], k: 1 } };
 const LP_P: Record<string, LpMode> = {
-  o11: { away: 'C7', ang: 60, az: 90, ref: 'C1' }, o12: { away: 'C7', ang: 60, az: 270, ref: 'C1' }, o21: { tet: ['Ce1', 'Hw1'], k: 0 }, o22: { tet: ['Ce1', 'Hw1'], k: 1 },
+  o11: { away: 'C7', ang: 60, az: 0, ref: 'C1' }, o12: { away: 'C7', ang: 60, az: 180, ref: 'C1' }, o21: { tet: ['Ce1', 'Hw1'], k: 0 }, o22: { tet: ['Ce1', 'Hw1'], k: 1 },
   ow1: { tet: ['Al', 'Hw2'], k: 0 }, ow2: { tet: ['Al', 'Hw2'], k: 1 },
 };
 const ALP = { Al: 'electron-deficient' as const };
@@ -168,7 +168,7 @@ const rx: Reaction = {
   ],
   centers: { ring: ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'] },
   lps: [
-    { id: 'o11', atom: 'O1', away: 'C7', ang: 60, az: 90, ref: 'C1' }, { id: 'o12', atom: 'O1', away: 'C7', ang: 60, az: 270, ref: 'C1' },
+    { id: 'o11', atom: 'O1', away: 'C7', ang: 60, az: 0, ref: 'C1' }, { id: 'o12', atom: 'O1', away: 'C7', ang: 60, az: 180, ref: 'C1' },
     { id: 'o21', atom: 'O2', tet: ['C7', 'Ce1'], k: 0 }, { id: 'o22', atom: 'O2', tet: ['C7', 'Ce1'], k: 1 }, { id: 'o23', atom: 'O2', toward: 'C7', on: 0 },
     { id: 'ow1', atom: 'Ow', tet: ['Hw1', 'Hw2'], k: 0 }, { id: 'ow2', atom: 'Ow', tet: ['Hw1', 'Hw2'], k: 1 }, { id: 'ow3', atom: 'Ow', tet: ['Hw1', 'Hw2'], k: 0, on: 0 },
   ],

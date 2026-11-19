@@ -178,7 +178,7 @@ const rx: Reaction = {
   lps: [
     { id: 'nL', atom: 'Nr', toward: 'Bb' },
     { id: 'or1', atom: 'Or', tet: ['Cb', 'Br'], k: 0 }, { id: 'or2', atom: 'Or', tet: ['Cb', 'Br'], k: 1 },
-    { id: 'ok1', atom: 'O', away: 'C7', ang: 60, az: 90, ref: 'C1' }, { id: 'ok2', atom: 'O', toward: 'Br' },
+    { id: 'ok1', atom: 'O', away: 'C7', ang: 60, az: 180, ref: 'Br' }, { id: 'ok2', atom: 'O', toward: 'Br' },
     { id: 'ok3', atom: 'O', away: 'Br', ang: 70.5, az: 0, ref: 'C7', on: 0 },
   ],
   orbitals: [

@@ -110,8 +110,8 @@ const rx: Reaction = {
     { a: 'C2', b: 'Se', o: 0 }, { a: 'Oa', b: 'H6a', o: 0 }, { a: 'C6', b: 'Ob', o: 0 }, { a: 'Se', b: 'Ow', o: 0 }, { a: 'Ob', b: 'Hw1', o: 0 },
   ],
   lps: [
-    { id: 'oa1', atom: 'Oa', away: 'Se', ang: 60, az: 90, ref: 'Ob' }, { id: 'oa2', atom: 'Oa', away: 'Se', ang: 60, az: 270, ref: 'Ob' }, { id: 'oaH', atom: 'Oa', toward: 'H6a', on: 0 },
-    { id: 'ob1', atom: 'Ob', away: 'Se', ang: 60, az: 90, ref: 'Oa' }, { id: 'ob2', atom: 'Ob', away: 'Se', ang: 60, az: 270, ref: 'Oa' },
+    { id: 'oa1', atom: 'Oa', away: 'Se', ang: 60, az: 0, ref: 'Ob' }, { id: 'oa2', atom: 'Oa', away: 'Se', ang: 60, az: 180, ref: 'Ob' }, { id: 'oaH', atom: 'Oa', toward: 'H6a', on: 0 },
+    { id: 'ob1', atom: 'Ob', away: 'Se', ang: 60, az: 0, ref: 'Oa' }, { id: 'ob2', atom: 'Ob', away: 'Se', ang: 60, az: 180, ref: 'Oa' },
     { id: 'se1', atom: 'Se', opp: ['Oa', 'Ob'] }, { id: 'se2', atom: 'Se', toward: 'C2', on: 0 },
     { id: 'ow1', atom: 'Ow', toward: 'Se' }, { id: 'ow2', atom: 'Ow', tet: ['Hw1', 'Hw2'], k: 1 }, { id: 'ow3', atom: 'Ow', tet: ['Hw1', 'Hw2'], k: 0, on: 0 },
   ],

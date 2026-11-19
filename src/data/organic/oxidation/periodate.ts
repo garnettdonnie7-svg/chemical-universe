@@ -105,7 +105,7 @@ const LP_E: Record<string, LpMode> = {
   oc1: { tet: ['Ha', 'Hb'], k: 0 }, oc2: { tet: ['Ha', 'Hb'], k: 1 }, iL: { opp: ['Od', 'Oe', 'Of'] }, ...OXO('I', 'oe'), ...OXO('I', 'of'),
 };
 const LP_P: Record<string, LpMode> = {
-  oa1: { away: 'C1', ang: 60, az: 90, ref: 'C6' }, oa3: { away: 'C1', ang: 60, az: 270, ref: 'C6' }, ob1: { away: 'C2', ang: 60, az: 90, ref: 'C3' }, ob3: { away: 'C2', ang: 60, az: 270, ref: 'C3' },
+  oa1: { away: 'C1', ang: 60, az: 0, ref: 'C6' }, oa3: { away: 'C1', ang: 60, az: 180, ref: 'C6' }, ob1: { away: 'C2', ang: 60, az: 0, ref: 'C3' }, ob3: { away: 'C2', ang: 60, az: 180, ref: 'C3' },
   oc1: { tet: ['Ha', 'Hb'], k: 0 }, oc2: { tet: ['Ha', 'Hb'], k: 1 }, iL: { opp: ['Od', 'Oe', 'Of'] },
 };
 

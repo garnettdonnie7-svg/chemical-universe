@@ -308,7 +308,7 @@ const ORBITALS = [
 
 /* lone-pair directions for the later states (shared) */
 const LP_ALKYL: Record<string, LpMode> = { ow2: { tet: ['C2', 'Hw2'], k: 0 }, ow3: { tet: ['C2', 'Hw2'], k: 1 } };
-const LP_KET: Record<string, LpMode> = { ow2: { away: 'C2', ang: 60, az: 90, ref: 'C1' }, ow3: { away: 'C2', ang: 60, az: 270, ref: 'C1' } };
+const LP_KET: Record<string, LpMode> = { ow2: { away: 'C2', ang: 60, az: 0, ref: 'C1' }, ow3: { away: 'C2', ang: 60, az: 180, ref: 'C1' } };
 const CL3_FREE: Record<string, LpMode> = { cl31: { dir: [1, 0, 0] }, cl32: { dir: [0, 1, 0] }, cl33: { dir: [0, 0, 1] }, cl3d: { dir: [-0.6, -0.6, 0.3] } };
 const CL3_HCL: Record<string, LpMode> = { cl31: { away: 'Hw2', ang: 70.5, az: 0 }, cl32: { away: 'Hw2', ang: 70.5, az: 120 }, cl33: { away: 'Hw2', ang: 70.5, az: 240 } };
 

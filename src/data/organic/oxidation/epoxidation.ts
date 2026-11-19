@@ -94,7 +94,7 @@ const rx: Reaction = {
   lps: [
     { id: 'oa1', atom: 'Oa', dir: [0, 0, -1] }, { id: 'oa2', atom: 'Oa', dir: [0, 0.3, -1] },
     { id: 'ob1', atom: 'Ob', tet: ['Oa', 'Cc'], k: 0 }, { id: 'ob2', atom: 'Ob', tet: ['Oa', 'Cc'], k: 1 },
-    { id: 'od1', atom: 'Od', away: 'Cc', ang: 60, az: 90, ref: 'Ob' }, { id: 'od2', atom: 'Od', away: 'Cc', ang: 60, az: 270, ref: 'Ob' },
+    { id: 'od1', atom: 'Od', away: 'Cc', ang: 60, az: 0, ref: 'Ob' }, { id: 'od2', atom: 'Od', away: 'Cc', ang: 60, az: 180, ref: 'Ob' },
   ],
   orbitals: [
     {
@@ -124,7 +124,7 @@ const rx: Reaction = {
       text: '过氧酸平面垂直于烯烃平面（“蝴蝶”或 spiro 取向）。两个 C–O 键在烯烃同一面形成，所以烯烃的构型保持：立体专一。',
     },
     {
-      title: '反-2,3-二甲基环氧乙烷 + 乙酸', pos: F[3], bonds: { 'C1-Oa': 1, 'C2-Oa': 1, 'C1-C2': 1, 'Oa-Ob': 0, 'Ob-Cc': 2, 'Cc-Od': 1, 'Oa-Hp': 0, 'Od-Hp': 1 }, lpSpec: { oa1: { tet: ['C1', 'C2'], k: 0 }, oa2: { tet: ['C1', 'C2'], k: 1 }, ob1: { away: 'Cc', ang: 60, az: 90, ref: 'Od' }, ob2: { away: 'Cc', ang: 60, az: 270, ref: 'Od' }, od1: { tet: ['Cc', 'Hp'], k: 0 }, od2: { tet: ['Cc', 'Hp'], k: 1 } }, ep: 1,
+      title: '反-2,3-二甲基环氧乙烷 + 乙酸', pos: F[3], bonds: { 'C1-Oa': 1, 'C2-Oa': 1, 'C1-C2': 1, 'Oa-Ob': 0, 'Ob-Cc': 2, 'Cc-Od': 1, 'Oa-Hp': 0, 'Od-Hp': 1 }, lpSpec: { oa1: { tet: ['C1', 'C2'], k: 0 }, oa2: { tet: ['C1', 'C2'], k: 1 }, ob1: { away: 'Cc', ang: 60, az: 0, ref: 'Od' }, ob2: { away: 'Cc', ang: 60, az: 180, ref: 'Od' }, od1: { tet: ['Cc', 'Hp'], k: 0 }, od2: { tet: ['Cc', 'Hp'], k: 1 } }, ep: 1,
       text: '反式烯烃只得到反式环氧化物（一对对映体），顺式烯烃只得到顺式（内消旋）环氧化物。',
     },
   ],
