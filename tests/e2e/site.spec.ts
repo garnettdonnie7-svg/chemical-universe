@@ -67,9 +67,12 @@ test('global search finds reactions by Chinese, English and named-reaction names
 test('unknown routes and unimplemented reactions are handled', async ({ page }) => {
   const w = watchErrors(page);
   const done = new Set(implemented().map((r) => `${r.module}/${r.id}`));
-  const todo = CATALOG.find((e) => !done.has(`${e.module}/${e.id}`))!;
-  await page.goto(`./#/organic/${todo.module}/${todo.id}`);
-  await expect(page.locator('#errmsg')).toContainText('尚未实现');
+  // once the whole catalog is implemented there is no "not yet implemented" page left to visit
+  const todo = CATALOG.find((e) => !done.has(`${e.module}/${e.id}`));
+  if (todo) {
+    await page.goto(`./#/organic/${todo.module}/${todo.id}`);
+    await expect(page.locator('#errmsg')).toContainText('尚未实现');
+  }
   await page.goto('./#/nothing/here');
   await expect(page.locator('.notyet')).toContainText('页面不存在');
   w.check();
