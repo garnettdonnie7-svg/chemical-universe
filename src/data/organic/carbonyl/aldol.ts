@@ -1,5 +1,5 @@
-import type { AtomDef, BondDef, Keyframe, LpMode, Reaction, ReactionBody, Vec3 } from '../../../engine/types.ts';
-import { D2R, bent, fill1, vadd, vcross, vdot, vfrom, vlerp, vmul, vnorm, vsub } from '../../../engine/geom.ts';
+import type { AtomDef, BondDef, Keyframe, LpDef, LpMode, Reaction, ReactionBody, Vec3 } from '../../../engine/types.ts';
+import { D2R, bent, fill1, fill2, vadd, vcross, vdot, vfrom, vlerp, vmul, vnorm, vsub } from '../../../engine/geom.ts';
 import { addH } from '../helpers.ts';
 
 type Pos = Record<string, Vec3>;
@@ -28,6 +28,9 @@ function nerf(a: Vec3, b: Vec3, c: Vec3, len: number, ang: number, dih: number):
 const CC = [1.5, 1.43, 1.37, 1.42, 1.51, 1.51, 1.51, 1.44, 1.38, 1.42, 1.47];
 const CO = [1.21, 1.25, 1.28, 1.25, 1.22, 1.22, 1.21, 1.25, 1.28, 1.25, 1.22];
 const HA1 = [30, 15, 0, 352, 345, 5, 30, 15, 0, 0, 0];
+/* second-ester orientation: dihedral C1a–C2a–C1c–O1c */
+const EC = 180;
+const ECL = 230;
 const HA2 = [150, 165, 180, 196, 225, 245, 270, 270, 270, 270, 270];
 const HANG = [109.5, 113, 120, 116, 109.5, 109.5, 109.5, 113, 120, 120, 120];
 const D2 = [3.3, 3.3, 3.2, 2.2, 1.55, 1.54, 1.54, 1.53, 1.5, 1.42, 1.35];
@@ -42,7 +45,13 @@ const AH = [82.5, 82.5, 82.5, 100, 109.5, 109.5, 109.5, 109.5, 109.5, 113, 118];
 const TH = [-40, -40, -40, -40, -35, -32, -30, -30, -30, -15, 0];
 
 export interface AldolSpec {
-  ra: 'H' | 'Me';
+  ra: 'H' | 'Me' | 'OEt';
+  /** substituent that stays on C2a (Ha1 slot): H, or a second ester for malonates */
+  h1?: 'H' | 'CO2Et';
+  /** proton shuttle: hydroxide (default) or an amine base drawn as NH3 / NH4+ (atom Ow is then the N) */
+  base?: 'OH' | 'pip';
+  /** put R_B in the slot of H1b and vice versa (used when R_A side carries a bulky group) */
+  swapB?: boolean;
   rb: 'Me' | 'Ph';
   equation: string;
   titles: string[];
@@ -56,6 +65,8 @@ export function aldolBody(S: AldolSpec): ReactionBody {
   const memo: Record<string, Vec3> = {};
   const raIds = S.ra === 'Me' ? ['Hma1', 'Hma2', 'Hma3'] : [];
   const rb = S.rb === 'Me' ? 'C2b' : 'Cp1';
+  const h1 = S.h1 === 'CO2Et' ? 'C1c' : 'Ha1';
+  const pip = S.base === 'pip';
   const F: Pos[] = [];
   let u3: Vec3 = [0, -1, 0];
   let u2: Vec3 = [0, -1, 0];
@@ -66,13 +77,26 @@ export function aldolBody(S: AldolSpec): ReactionBody {
     p.O1a = vfrom(p.C1a, [Math.cos(124 * D2R), 0, Math.sin(124 * D2R)], CO[s]);
     const ra = fill1(p.C1a, p.C2a, p.O1a);
     if (S.ra === 'H') p.H1a = vfrom(p.C1a, ra, 1.1);
-    else p.Cma = vfrom(p.C1a, ra, 1.5);
-    p.Ha1 = nerf(p.O1a, p.C1a, p.C2a, 1.09, HANG[s], HA1[s]);
+    else if (S.ra === 'Me') p.Cma = vfrom(p.C1a, ra, 1.5);
+    else {
+      p.Oa2 = vfrom(p.C1a, ra, 1.34);
+      p.Cea1 = nerf(p.C2a, p.C1a, p.Oa2, 1.45, 116, 180);
+      p.Cea2 = nerf(p.C1a, p.Oa2, p.Cea1, 1.52, 109.5, 180);
+    }
+    p[h1] = nerf(p.O1a, p.C1a, p.C2a, h1 === 'C1c' ? 1.49 : 1.09, HANG[s], HA1[s]);
+    if (h1 === 'C1c') {
+      /* conjugated (in plane) early; twisted out of the alkene plane in the crowded late frames */
+      const ec = s >= 8 ? ECL : s === 7 ? (EC + ECL) / 2 : EC;
+      p.O1c = nerf(p.C1a, p.C2a, p.C1c, 1.21, 124, ec);
+      p.Oc2 = nerf(p.C1a, p.C2a, p.C1c, 1.34, 116, ec + 180);
+      p.Cec1 = nerf(p.C2a, p.C1c, p.Oc2, 1.45, 116, 180);
+      p.Cec2 = nerf(p.C1c, p.Oc2, p.Cec1, 1.52, 109.5, 180);
+    }
     if (s < 8) p.Ha2 = nerf(p.O1a, p.C1a, p.C2a, 1.09, HANG[s], HA2[s]);
-    p.C1b = nerf(p.O1a, p.C1a, p.C2a, D2[s], A2[s], T2[s]);
+    p.C1b = nerf(p.O1a, p.C1a, p.C2a, h1 === 'C1c' && s <= 2 ? 3.8 : D2[s], A2[s], h1 === 'C1c' && s <= 2 ? T2[s] + 20 : T2[s]);
     p.O1b = nerf(p.C1a, p.C2a, p.C1b, OB[s], AO[s], TO[s]);
-    p[rb] = nerf(p.C1a, p.C2a, p.C1b, S.rb === 'Me' ? 1.5 : 1.48, AR[s], TR[s]);
-    p.H1b = nerf(p.C1a, p.C2a, p.C1b, 1.1, AH[s], TH[s]);
+    p[rb] = nerf(p.C1a, p.C2a, p.C1b, S.rb === 'Me' ? 1.5 : 1.48, S.swapB ? AH[s] : AR[s], S.swapB ? TH[s] : TR[s]);
+    p.H1b = nerf(p.C1a, p.C2a, p.C1b, 1.1, S.swapB ? AR[s] : AH[s], S.swapB ? TR[s] : TH[s]);
     /* proton shuttle */
     if (s === 0) u3 = vnorm(vsub(nerf(p.O1a, p.C1a, p.C2a, 1.09, 109.5, 270), p.C2a));
     if (s <= 1) {
@@ -130,6 +154,7 @@ export function aldolBody(S: AldolSpec): ReactionBody {
   /* B should come from +y */
   if (F[2].C1b[1] < 0) F.forEach((p) => Object.keys(p).forEach((k) => (p[k] = [p[k][0], -p[k][1], p[k][2]])));
   /* hydrogens on R_A / R_B, phenyl ring */
+  let prevMe: Vec3 | null = null;
   F.forEach((p, s) => {
     const heavy: [string, string][] = [['C1a', 'C2a'], ['C1a', 'O1a'], ['C1b', rb]];
     if (s < 10) heavy.push(['C1b', 'O1b']);
@@ -138,11 +163,27 @@ export function aldolBody(S: AldolSpec): ReactionBody {
       heavy.push(['C1a', 'Cma']);
       Object.assign(p, addH(p, heavy, { Cma: raIds }, memo));
     }
+    if (S.ra === 'OEt') Object.assign(p, addH(p, [['Oa2', 'Cea1'], ['Cea1', 'Cea2']], { Cea1: ['He1', 'He2'], Cea2: ['He3', 'He4', 'He5'] }, memo));
+    if (h1 === 'C1c') Object.assign(p, addH(p, [['Oc2', 'Cec1'], ['Cec1', 'Cec2']], { Cec1: ['Hc1', 'Hc2'], Cec2: ['Hc3', 'Hc4', 'Hc5'] }, memo));
+    if (pip) {
+      /* NH3 (stands for piperidine): the two spectator H take the tetrahedral slots left by the two transferring
+         N–H directions, assigned so that each moves as little as possible from frame to frame */
+      const X = p.Ha3;
+      const Y = s <= 5 ? p.Hw : p.Ha2;
+      let [d1, d2] = fill2(p.Ow, X, Y);
+      if (prevMe && vdot(d1, prevMe) < vdot(d2, prevMe)) [d1, d2] = [d2, d1];
+      prevMe = d1;
+      p.Cn2 = vfrom(p.Ow, d1, 1.02);
+      p.Cn6 = vfrom(p.Ow, d2, 1.02);
+    }
     if (S.rb === 'Me') Object.assign(p, addH(p, heavy, { C2b: ['Hb1', 'Hb2', 'Hb3'] }, memo));
     else {
       const u = vnorm(vsub(p.Cp1, p.C1b));
       const h = vsub(p.H1b, p.C1b);
-      const v = vnorm(vsub(h, vmul(u, vdot(h, u))));
+      const v0 = vnorm(vsub(h, vmul(u, vdot(h, u))));
+      /* with a cis ester on C2a (Knoevenagel) the phenyl also twists out of the alkene plane in the late frames */
+      const tw = (h1 === 'C1c' ? (s >= 8 ? 50 : s === 7 ? 50 / 2 : 0) : 0) * D2R;
+      const v = vadd(vmul(v0, Math.cos(tw)), vmul(vcross(u, v0), Math.sin(tw)));
       const c = vfrom(p.Cp1, u, 1.39);
       for (let k = 1; k <= 6; k++) {
         const a = (k - 1) * 60 * D2R;
@@ -152,7 +193,7 @@ export function aldolBody(S: AldolSpec): ReactionBody {
     }
   });
   /* orbital directions (after the mirror) */
-  const nA = vnorm(vcross(vsub(F[2].C1a, F[2].C2a), vsub(F[2].Ha1, F[2].C2a)));
+  const nA = vnorm(vcross(vsub(F[2].C1a, F[2].C2a), vsub(F[2][h1], F[2].C2a)));
   const up = vdot(nA, vsub(F[2].C1b, F[2].C2a)) > 0 ? nA : vmul(nA, -1);
   let nB = vnorm(vcross(vsub(F[3].O1b, F[3].C1b), vsub(F[3].H1b, F[3].C1b)));
   if (vdot(nB, vsub(F[3].C2a, F[3].C1b)) < 0) nB = vmul(nB, -1);
@@ -161,17 +202,30 @@ export function aldolBody(S: AldolSpec): ReactionBody {
   const dn = (v: Vec3): Vec3 => vmul(v, -1);
 
   const atoms: AtomDef[] = [
-    { id: 'C1a', el: 'C' }, { id: 'O1a', el: 'O' }, { id: 'C2a', el: 'C' }, { id: 'Ha1', el: 'H' }, { id: 'Ha2', el: 'H' }, { id: 'Ha3', el: 'H' },
-    ...(S.ra === 'H' ? [{ id: 'H1a', el: 'H' }] : [{ id: 'Cma', el: 'C' }, ...raIds.map((id) => ({ id, el: 'H' }))]),
+    { id: 'C1a', el: 'C' }, { id: 'O1a', el: 'O' }, { id: 'C2a', el: 'C' }, { id: 'Ha2', el: 'H' }, { id: 'Ha3', el: 'H' },
+    ...(h1 === 'Ha1' ? [{ id: 'Ha1', el: 'H' }] : [...['C1c', 'O1c', 'Oc2', 'Cec1', 'Cec2'].map((id) => ({ id, el: id[0] === 'O' ? 'O' : 'C' })), ...['Hc1', 'Hc2', 'Hc3', 'Hc4', 'Hc5'].map((id) => ({ id, el: 'H' }))]),
+    ...(S.ra === 'H'
+      ? [{ id: 'H1a', el: 'H' }]
+      : S.ra === 'Me'
+        ? [{ id: 'Cma', el: 'C' }, ...raIds.map((id) => ({ id, el: 'H' }))]
+        : [...['Oa2', 'Cea1', 'Cea2'].map((id) => ({ id, el: id[0] === 'O' ? 'O' : 'C' })), ...['He1', 'He2', 'He3', 'He4', 'He5'].map((id) => ({ id, el: 'H' }))]),
     { id: 'C1b', el: 'C' }, { id: 'O1b', el: 'O' }, { id: 'H1b', el: 'H' },
     ...(S.rb === 'Me'
       ? [{ id: 'C2b', el: 'C' }, { id: 'Hb1', el: 'H' }, { id: 'Hb2', el: 'H' }, { id: 'Hb3', el: 'H' }]
       : [...[1, 2, 3, 4, 5, 6].map((k) => ({ id: 'Cp' + k, el: 'C' })), ...[2, 3, 4, 5, 6].map((k) => ({ id: 'Hp' + k, el: 'H' }))]),
-    { id: 'Ow', el: 'O' }, { id: 'Hw', el: 'H' },
+    { id: 'Ow', el: pip ? 'N' : 'O' }, { id: 'Hw', el: 'H' },
+    ...(pip ? ['Cn2', 'Cn6'].map((id) => ({ id, el: 'H' })) : []),
   ];
   const bonds: BondDef[] = [
-    { a: 'C1a', b: 'O1a', o: 2 }, { a: 'C1a', b: 'C2a', o: 1 }, { a: 'C2a', b: 'Ha1', o: 1 }, { a: 'C2a', b: 'Ha2', o: 1 }, { a: 'C2a', b: 'Ha3', o: 1 },
-    ...(S.ra === 'H' ? [{ a: 'C1a', b: 'H1a', o: 1 }] : [{ a: 'C1a', b: 'Cma', o: 1 }, ...raIds.map((h) => ({ a: 'Cma', b: h, o: 1 }))]),
+    { a: 'C1a', b: 'O1a', o: 2 }, { a: 'C1a', b: 'C2a', o: 1 }, { a: 'C2a', b: h1, o: 1 }, { a: 'C2a', b: 'Ha2', o: 1 }, { a: 'C2a', b: 'Ha3', o: 1 },
+    ...(h1 === 'C1c'
+      ? [{ a: 'C1c', b: 'O1c', o: 2 }, { a: 'C1c', b: 'Oc2', o: 1 }, { a: 'Oc2', b: 'Cec1', o: 1 }, { a: 'Cec1', b: 'Cec2', o: 1 }, { a: 'Cec1', b: 'Hc1', o: 1 }, { a: 'Cec1', b: 'Hc2', o: 1 }, ...['Hc3', 'Hc4', 'Hc5'].map((h) => ({ a: 'Cec2', b: h, o: 1 }))]
+      : []),
+    ...(S.ra === 'H'
+      ? [{ a: 'C1a', b: 'H1a', o: 1 }]
+      : S.ra === 'Me'
+        ? [{ a: 'C1a', b: 'Cma', o: 1 }, ...raIds.map((h) => ({ a: 'Cma', b: h, o: 1 }))]
+        : [{ a: 'C1a', b: 'Oa2', o: 1 }, { a: 'Oa2', b: 'Cea1', o: 1 }, { a: 'Cea1', b: 'Cea2', o: 1 }, { a: 'Cea1', b: 'He1', o: 1 }, { a: 'Cea1', b: 'He2', o: 1 }, ...['He3', 'He4', 'He5'].map((h) => ({ a: 'Cea2', b: h, o: 1 }))]),
     { a: 'C1b', b: 'O1b', o: 2 }, { a: 'C1b', b: 'H1b', o: 1 }, { a: 'C1b', b: rb, o: 1 }, { a: 'C2a', b: 'C1b', o: 0 },
     ...(S.rb === 'Me'
       ? ['Hb1', 'Hb2', 'Hb3'].map((h) => ({ a: 'C2b', b: h, o: 1 }))
@@ -180,14 +234,28 @@ export function aldolBody(S: AldolSpec): ReactionBody {
           ...[2, 3, 4, 5, 6].map((k) => ({ a: 'Cp' + k, b: 'Hp' + k, o: 1 })),
         ]),
     { a: 'Ow', b: 'Hw', o: 1 }, { a: 'Ow', b: 'Ha3', o: 0 }, { a: 'O1b', b: 'Hw', o: 0 }, { a: 'Ow', b: 'Ha2', o: 0 },
+    ...(pip
+      ? [
+          { a: 'Ow', b: 'Cn2', o: 1 }, { a: 'Ow', b: 'Cn6', o: 1 },
+        ]
+      : []),
   ];
   const lps = [
     { id: 'a1', atom: 'O1a', away: 'C1a', ang: 60, az: 0, ref: 'C2a' }, { id: 'a2', atom: 'O1a', away: 'C1a', ang: 60, az: 180, ref: 'C2a' },
     { id: 'a3', atom: 'O1a', away: 'C1a', ang: 90, az: 90, ref: 'C2a', on: 0 },
     { id: 'b1', atom: 'O1b', away: 'C1b', ang: 60, az: 0, ref: 'H1b' }, { id: 'b2', atom: 'O1b', away: 'C1b', ang: 60, az: 180, ref: 'H1b' },
     { id: 'b3', atom: 'O1b', away: 'C1b', ang: 90, az: 90, ref: 'H1b', on: 0 },
-    { id: 'w1', atom: 'Ow', away: 'Hw', ang: 70.5, az: 0, ref: 'Ha3' }, { id: 'w2', atom: 'Ow', away: 'Hw', ang: 70.5, az: 120, ref: 'Ha3' }, { id: 'w3', atom: 'Ow', away: 'Hw', ang: 70.5, az: 240, ref: 'Ha3' },
-  ];
+    ...(pip
+      ? [{ id: 'w1', atom: 'Ow', opp: ['Hw', 'Cn2', 'Cn6'] }]
+      : [{ id: 'w1', atom: 'Ow', away: 'Hw', ang: 70.5, az: 0, ref: 'Ha3' }, { id: 'w2', atom: 'Ow', away: 'Hw', ang: 70.5, az: 120, ref: 'Ha3' }, { id: 'w3', atom: 'Ow', away: 'Hw', ang: 70.5, az: 240, ref: 'Ha3' }]),
+    ...(S.ra === 'OEt' ? [{ id: 'e1', atom: 'Oa2', tet: ['C1a', 'Cea1'], k: 0 }, { id: 'e2', atom: 'Oa2', tet: ['C1a', 'Cea1'], k: 1 }] : []),
+    ...(h1 === 'C1c'
+      ? [
+          { id: 'c1', atom: 'O1c', away: 'C1c', ang: 60, az: 0, ref: 'Oc2' }, { id: 'c2', atom: 'O1c', away: 'C1c', ang: 60, az: 180, ref: 'Oc2' },
+          { id: 'c3', atom: 'Oc2', tet: ['C1c', 'Cec1'], k: 0 }, { id: 'c4', atom: 'Oc2', tet: ['C1c', 'Cec1'], k: 1 },
+        ]
+      : []),
+  ] as LpDef[];
   const cone = (from: string, ref: string, ids: [string, string, string]): Record<string, LpMode> => ({
     [ids[0]]: { away: from, ang: 70.5, az: 0, ref }, [ids[1]]: { away: from, ang: 70.5, az: 120, ref }, [ids[2]]: { away: from, ang: 70.5, az: 240, ref },
   });
@@ -248,10 +316,25 @@ export function aldolBody(S: AldolSpec): ReactionBody {
     { title: T[9], ts: true, pos: F[9], bonds: { 'C1b-O1b': 0.5, 'C2a-C1b': 1.5, 'C1a-C2a': 1.5, 'C1a-O1a': 1.5 }, lp: { a3: 0.5, b3: 0.5 }, lpSpec: cone('Hw', 'C1b', ['b3', 'b1', 'b2']), q: { O1a: 'δ−', O1b: 'δ−' }, arrows: ['h1', 'h2', 'h3'], orbs: ['e1cb'], ep: 0.9, text: X[9] },
     { title: T[10], pos: F[10], bonds: { 'C1b-O1b': 0, 'C2a-C1b': 2, 'C1a-C2a': 1, 'C1a-O1a': 2 }, lp: { a3: 0, b3: 1 }, q: { O1b: '−' }, ep: 1, text: X[10] },
   ];
+  if (pip) {
+    const Q: Record<string, string>[] = [
+      {}, { Ow: 'δ+', O1a: 'δ−' }, { Ow: '+', O1a: '−' }, { Ow: '+', O1a: 'δ−', O1b: 'δ−' }, { Ow: '+', O1b: '−' }, { Ow: 'δ+', O1b: 'δ−' },
+      {}, { Ow: 'δ+', O1a: 'δ−' }, { Ow: '+', O1a: '−' }, { Ow: '+', O1a: 'δ−', O1b: 'δ−' }, { Ow: '+', O1b: '−' },
+    ];
+    keyframes.forEach((k, i) => {
+      k.q = Q[i];
+      if (k.lpSpec) {
+        delete k.lpSpec.w2;
+        delete k.lpSpec.w3;
+        if (k.lpSpec.w1) k.lpSpec.w1 = { opp: ['Ha3', 'Cn2', 'Cn6'] };
+        if (!Object.keys(k.lpSpec).length) delete k.lpSpec;
+      }
+    });
+  }
   const ids = ['R', 'TS1', 'I1', 'TS2', 'I2', 'TS3', 'I3', 'TS4', 'I4', 'TS5', 'P'];
   return {
     equation: S.equation,
-    netCharge: -1,
+    netCharge: pip ? 0 : -1,
     atoms,
     bonds,
     lps,
