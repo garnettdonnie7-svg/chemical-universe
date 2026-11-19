@@ -50,6 +50,10 @@ export function validateReaction(rx: Reaction, opts: { module: string; file: str
     const K = C.K;
     const atomEl = new Map(R.atoms.map((a) => [a.id, a.el]));
     const centerAtoms = new Set(Object.values(R.centers ?? {}).flat());
+    // a bond drawn toward a named centre ("@name") needs that centre (otherwise the renderer throws)
+    R.bonds.forEach((b) => {
+      if (b.ref?.startsWith('@') && b.ref !== '@center' && !(R.centers ?? {})[b.ref.slice(1)]) err(tag + `键 ${b.a}-${b.b} 的 ref ${b.ref} 没有对应的 centers.${b.ref.slice(1)}`);
+    });
 
     if (K.length < 2) err(tag + '关键帧少于 2 个');
     if (K[0]?.ep !== 0 || K[K.length - 1]?.ep !== 1) err(tag + '第一帧 ep 应为 0，最后一帧 ep 应为 1');
