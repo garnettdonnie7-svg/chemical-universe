@@ -5,3 +5,5 @@ playwright-report/
 tests/screenshots/
 *.log
 .DS_Store
+release/
+dist-single/

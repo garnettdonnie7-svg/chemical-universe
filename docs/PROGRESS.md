@@ -209,3 +209,4 @@
 - M07：胺配位用 Pd–N 共价键加 Lewis 形式电荷 N⁺ / Pd⁻ 记账（同一对原子之间只能有一个键对象，无法从配位键切换成共价键）。
 - M10 / M13：金属–氧键（Ru–O、Zn–O）按配位键画，烷氧基 / 烯醇氧的 O⁻ 与金属的 + 只用于记账；M12 / M14：CO 画成 ⁻C≡O⁺，酰基碳–金属键按配位键记账（Cb⁻）。
 - e2e：全部反应实现后，site 测试中“尚未实现”页面的检查改为在没有未实现反应时跳过。
+- 交付：除多文件版 dist/ 外，新增单文件版 release/chemical-universe.html（npm run build:single，全部 JS/CSS 内联，可双击用 file:// 打开）；npm run test:single 用 file:// 逐个打开 149 个反应测试（150 项通过）。

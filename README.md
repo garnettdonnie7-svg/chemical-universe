@@ -24,7 +24,20 @@ npm run catalog    # 修改 docs/catalog.md 后重新生成目录数据
 
 `dist/` 使用相对路径和 hash 路由，可以放在任意静态服务器上运行，不需要联网。也可以不用 Node，直接用任意静态服务器打开 `dist/`，例如 `python -m http.server -d dist`。
 
-注意：直接双击 `dist/index.html`（file:// 协议）时，浏览器会阻止按需加载的模块，请用静态服务器打开。
+注意：直接双击 `dist/index.html`（file:// 协议）时，浏览器会阻止按需加载的模块，请用静态服务器打开；需要双击打开时用下面的单文件版。
+
+## 当前内容
+
+有机化学 10 个模块、149 个反应全部完成（以 `docs/catalog.md` 为准）：取代 25、加成 20、消除 12、重排 15、周环 14、氧化 12、还原 13、羰基缩合与烯醇化学 16、自由基 8、金属有机与过渡金属催化 14。每个反应都有 3D 机理动画、轨道示意、弯箭头、能量剖面图（催化反应另有催化循环图）、分步说明、影响因素切换和 PNG 导出。待核实与存在争议的内容见 `docs/UNCERTAIN.md`。
+
+## 单文件版（直接双击打开）
+
+```powershell
+npm run build:single   # 生成 release/chemical-universe.html（约 2 MB，不进 git）
+npm run test:single    # 生成后用 file:// 打开逐个反应测试
+```
+
+`release/chemical-universe.html` 把全部 JS / CSS（含 three.js 与 149 个反应的数据）内联进一个文件，双击即可在浏览器中打开，不需要服务器，也不需要联网。代价是首次打开时一次性加载全部内容；多文件版 `dist/` 按需加载，适合放在静态服务器上。
 
 ## 新增反应
 

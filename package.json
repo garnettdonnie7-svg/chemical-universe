@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:single": "vite build --mode single && node scripts/inline-html.ts",
     "preview": "vite preview",
     "test:e2e": "playwright test",
+    "test:single": "npm run build:single && playwright test -c playwright.single.config.ts",
     "validate": "node scripts/validate.ts",
     "catalog": "node scripts/gen-catalog.ts"
   },
