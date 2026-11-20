@@ -14,6 +14,8 @@ export default defineConfig({
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        // the interface language follows the browser on first visit; tests run in Chinese unless they say otherwise
+        locale: 'zh-CN',
         viewport: { width: 1440, height: 900 },
         launchOptions: { args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
       },

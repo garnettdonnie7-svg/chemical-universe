@@ -3,6 +3,7 @@
 import { SUBJECTS, isImplemented, reactionHref, type Subject } from './registry.ts';
 import type { CatalogEntry } from './data/organic/catalog-types.ts';
 import { esc } from './dom.ts';
+import { allReactionNames, moduleName, reactionName, t } from './i18n/index.ts';
 
 /** lower-case and drop spaces / hyphens / dashes / primes so "diels alder" matches "Diels–Alder" */
 export const norm = (s: string) => s.toLowerCase().replace(/[\s\-–—_·'′’()（）]/g, '');
@@ -14,13 +15,14 @@ export function searchAll(q: string, limit = 30): Hit[] {
   if (!n) return [];
   const hits: Hit[] = [];
   for (const s of SUBJECTS) {
-    const mod = Object.fromEntries(s.modules.map((m) => [m.id, m.zh]));
+    const mod = Object.fromEntries(s.modules.map((m) => [m.id, m.zh + ' ' + moduleName(m)]));
     for (const e of s.catalog) {
-      const name = norm(e.name);
+      // names in every language are searchable, whatever the interface language
+      const names = allReactionNames(e).map(norm);
       let score = 0;
       if (norm(e.id) === n || norm(e.code) === n) score = 100;
-      else if (name.startsWith(n)) score = 80;
-      else if (name.includes(n)) score = 60;
+      else if (names.some((x) => x.startsWith(n))) score = 80;
+      else if (names.some((x) => x.includes(n))) score = 60;
       else if (norm(e.id).includes(n)) score = 50;
       else if (norm(e.substrate).includes(n)) score = 30;
       else if (norm(mod[e.module] ?? '').includes(n)) score = 10;
@@ -31,11 +33,11 @@ export function searchAll(q: string, limit = 30): Hit[] {
 }
 
 /** header search box with a dropdown of results; returns its root element */
-export function searchBox(placeholder = '搜索反应：中文 / English / 人名反应'): HTMLElement {
+export function searchBox(placeholder = t('searchPh')): HTMLElement {
   const root = document.createElement('div');
   root.className = 'gsearch';
   root.setAttribute('role', 'search');
-  root.innerHTML = `<input type="search" placeholder="${esc(placeholder)}" aria-label="全站搜索" autocomplete="off"><div class="res" role="listbox" hidden></div>`;
+  root.innerHTML = `<input type="search" placeholder="${esc(placeholder)}" aria-label="${t('searchAria')}" autocomplete="off"><div class="res" role="listbox" hidden></div>`;
   const input = root.querySelector('input')!;
   const res = root.querySelector<HTMLDivElement>('.res')!;
   let sel = -1;
@@ -48,14 +50,15 @@ export function searchBox(placeholder = '搜索反应：中文 / English / 人�
     }
     res.hidden = false;
     if (!hits.length) {
-      res.innerHTML = `<div class="empty">没有匹配的反应</div>`;
+      res.innerHTML = `<div class="empty">${t('noHits')}</div>`;
       return;
     }
     res.innerHTML = hits
       .map(({ s, e }) => {
-        const mz = s.modules.find((m) => m.id === e.module)?.zh ?? e.module;
+        const mm = s.modules.find((m) => m.id === e.module);
+        const mz = mm ? moduleName(mm) : e.module;
         const ok = isImplemented(s, e);
-        return `<a class="hit" role="option" href="${reactionHref(s, e)}"><span class="code">${esc(e.code)}</span><span class="nm">${esc(e.name)}</span><span class="md">${esc(mz)}</span>${ok ? '' : '<span class="badge">待添加</span>'}</a>`;
+        return `<a class="hit" role="option" href="${reactionHref(s, e)}"><span class="code">${esc(e.code)}</span><span class="nm">${esc(reactionName(e))}</span><span class="md">${esc(mz)}</span>${ok ? '' : `<span class="badge">${t('pending')}</span>`}</a>`;
       })
       .join('');
   };

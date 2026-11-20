@@ -2,6 +2,7 @@
 // on each node, step labels on the arcs; the current node follows the animation.
 import type { CycleDef } from './types.ts';
 import { esc } from '../dom.ts';
+import { t } from '../i18n/index.ts';
 
 const W = 340;
 const H = 300;
@@ -29,7 +30,7 @@ export class CycleView {
     const n = def.nodes.length;
     const ang = (i: number) => -Math.PI / 2 + (2 * Math.PI * i) / n;
     const at = (i: number, r = R): [number, number] => [CX + r * Math.cos(ang(i)), CY + r * Math.sin(ang(i))];
-    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="催化循环图"><defs><marker id="cyh" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8d97a2"/></marker></defs>`;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t('cycleAria')}"><defs><marker id="cyh" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#8d97a2"/></marker></defs>`;
     s += `<text x="${CX}" y="${CY + 4}" text-anchor="middle" class="cy-title">${esc(def.title)}</text>`;
     // arcs between nodes (clockwise), trimmed so they start/end outside the node boxes
     def.nodes.forEach((_, i) => {

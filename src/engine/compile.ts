@@ -306,7 +306,7 @@ export function evalFactors(rx: Reaction, sel: Record<string, number>): FactorRe
   rx.factors.forEach((F) => {
     const o = F.options[sel[F.id] ?? F.def ?? 0];
     for (const k in o.dE ?? {}) dE[k] = (dE[k] ?? 0) + o.dE![k];
-    if (o.text) lines.push({ f: F.label.replace(/（.*$/, ''), t: o.text });
+    if (o.text) lines.push({ f: F.label.replace(/\s*[（(].*$/, ''), t: o.text });
     if (o.jump) jumps.push(o.jump);
   });
   return { dE, lines, jumps };

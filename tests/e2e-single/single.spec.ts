@@ -15,7 +15,7 @@ test('home, overview, search and PNG export work from file://', async ({ page })
   await open(page, '#/');
   await expect(page.locator('body')).toContainText('CHEMICAL UNIVERSE');
   await open(page, '#/organic');
-  await expect(page.locator('body')).toContainText('149');
+  await expect(page.locator('.mod')).toHaveCount(10);
   await open(page, '#/organic/organometallic/suzuki');
   await page.waitForFunction(() => (window as unknown as { __CU__?: { ready: boolean } }).__CU__?.ready === true);
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#bPng').click()]);

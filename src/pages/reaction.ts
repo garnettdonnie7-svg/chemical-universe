@@ -8,11 +8,13 @@ import { CycleView } from '../engine/cycle.ts';
 import { entryById, isImplemented, reactionHref, type Subject } from '../registry.ts';
 import { $, esc, reduceMotion, richText, toast } from '../dom.ts';
 import { topbar } from './chrome.ts';
+import { moduleName, reactionName, t } from '../i18n/index.ts';
+import { localizeReaction } from '../i18n/rx.ts';
 import type { Page } from '../router.ts';
 
 const FONT = '"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif';
-const PLAY = '<svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>播放';
-const PAUSE = '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>暂停';
+const PLAY = () => '<svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>' + t('play');
+const PAUSE = () => '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>' + t('pause');
 
 interface DebugInfo {
   id: string;
@@ -31,85 +33,90 @@ declare global {
   }
 }
 
-const SHELL = `
+const SHELL = () => `
 <div class="viewer">
   <div class="topbar-slot"></div>
   <div class="vgrid">
-    <aside id="left" class="panel" aria-label="模块反应列表">
-      <div class="search"><input id="q" type="search" placeholder="在本模块中搜索" aria-label="在本模块中搜索"></div>
+    <aside id="left" class="panel" aria-label="${t('listAria')}">
+      <div class="search"><input id="q" type="search" placeholder="${t('searchModule')}" aria-label="${t('searchModule')}"><button class="fold" id="foldL" aria-controls="left" aria-expanded="true" title="${t('foldL')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10.5 2.5 5 8l5.5 5.5-1.4 1.4L2.2 8l6.9-6.9z"/></svg></button></div>
+      <div class="flabel" aria-hidden="true">${t('listLabel')}</div>
       <nav id="list"></nav>
     </aside>
+    <div class="gut" id="gutL" role="separator" aria-orientation="vertical" aria-label="${t('gutL')}" tabindex="0"></div>
     <main id="stage" class="panel">
       <div id="gl"></div>
-      <div class="ov" id="ovTitle"><h2></h2><div class="eq"></div></div>
+      <div class="ov" id="ovTitle"><h2></h2><div class="eq"></div><div class="trn" id="ovTrans" hidden></div></div>
       <div class="ov" id="ovLegend">
-        <div id="lgOrb"><span class="sw" style="background:var(--ph-a)"></span>相位 +　<span class="sw" style="background:var(--ph-b)"></span>相位 −　<b>轨道为定性示意</b></div>
-        <div><span class="sw" style="background:var(--faint);opacity:.5"></span>灰色圆盘：节面（nodal plane）</div>
-        <div><span class="ln dash"></span>部分键 / 正在形成　<span class="ln thin"></span>正在断裂</div>
-        <div><span class="ln arr"></span>弯箭头：电子流向（鱼钩箭头为单电子）</div>
+        <div id="lgOrb"><span class="sw" style="background:var(--ph-a)"></span>${t('phasePlus')}　<span class="sw" style="background:var(--ph-b)"></span>${t('phaseMinus')}　<b>${t('orbQual')}</b></div>
+        <div><span class="sw" style="background:var(--faint);opacity:.5"></span>${t('legNode')}</div>
+        <div><span class="ln dash"></span>${t('legPartial')}　<span class="ln thin"></span>${t('legBreaking')}</div>
+        <div><span class="ln arr"></span>${t('legArrow')}</div>
         <div id="netq"></div>
       </div>
       <div class="ov" id="ovPhoto" hidden></div>
       <div class="ov" id="ovStep"></div>
-      <div class="ov" id="ovHint">拖动旋转 · 滚轮缩放 · 双击复位</div>
+      <div class="ov" id="ovHint">${t('hint')}</div>
       <div id="err" hidden><div id="errmsg"></div></div>
     </main>
-    <aside id="right" class="panel" aria-label="能量剖面与说明">
+    <div class="gut" id="gutR" role="separator" aria-orientation="vertical" aria-label="${t('gutR')}" tabindex="0"></div>
+    <aside id="right" class="panel" aria-label="${t('rightAria')}">
+      <div class="rhead"><button class="fold" id="foldR" aria-controls="right" aria-expanded="true" title="${t('foldR')}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 2.5 11 8l-5.5 5.5 1.4 1.4L13.8 8 6.9 1.1z"/></svg></button><span>${t('rhead')}</span></div>
+      <div class="flabel" aria-hidden="true">${t('rightLabel')}</div>
       <section class="sec">
         <div class="pair" id="pair">
           <div>
-            <h3>能量剖面（Energy profile）<small>点击跳转</small></h3>
+            <h3>${t('profileH')}<small>${t('clickJump')}</small></h3>
             <div id="prof" class="svgbox"></div>
           </div>
           <div id="cycWrap" hidden>
-            <h3>催化循环（Catalytic cycle）<small>点击跳转</small></h3>
+            <h3>${t('cycleH')}<small>${t('clickJump')}</small></h3>
             <div id="cyc" class="svgbox"></div>
           </div>
         </div>
-        <p class="note">纵轴只表示自由能的定性相对高低，不代表具体数值；切换因素后，虚线为默认条件下的曲线。</p>
+        <p class="note">${t('profNote')}</p>
       </section>
       <section class="sec">
-        <h3>分步说明（Steps）<small id="stepcount"></small></h3>
+        <h3>${t('stepsH')}<small id="stepcount"></small></h3>
         <ol id="steps"></ol>
       </section>
       <section class="sec">
-        <h3>影响因素（Factors）<small>切换后更新能量图与结论</small></h3>
+        <h3>${t('factorsH')}<small>${t('factorsSmall')}</small></h3>
         <div id="factors"></div>
         <div id="concl" aria-live="polite"></div>
       </section>
       <section class="sec">
-        <h3>说明与争议（Notes）</h3>
+        <h3>${t('notesH')}</h3>
         <ul id="caveats"></ul>
       </section>
     </aside>
     <footer id="ctrl" class="panel">
       <div class="grpc">
-        <button class="btn" id="bPrev" title="上一关键帧（←）"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg>上一步</button>
-        <button class="btn primary" id="bPlay" title="播放 / 暂停（空格）"></button>
-        <button class="btn" id="bNext" title="下一关键帧（→）">下一步<svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
-        <select id="speed" aria-label="播放速度">
+        <button class="btn" id="bPrev" title="${t('prevTitle')}"><svg viewBox="0 0 16 16"><path d="M3 2h2v12H3zM14 2v12L6 8z"/></svg>${t('prev')}</button>
+        <button class="btn primary" id="bPlay" title="${t('playTitle')}"></button>
+        <button class="btn" id="bNext" title="${t('nextTitle')}">${t('next')}<svg viewBox="0 0 16 16"><path d="M11 2h2v12h-2zM2 2v12l8-6z"/></svg></button>
+        <select id="speed" aria-label="${t('speedAria')}">
           <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option>
         </select>
       </div>
       <div class="tl">
-        <div class="track"><div class="ticks" id="ticks"></div><input type="range" id="tl" min="0" max="1" step="0.01" value="0" aria-label="时间轴"></div>
+        <div class="track"><div class="ticks" id="ticks"></div><input type="range" id="tl" min="0" max="1" step="0.01" value="0" aria-label="${t('timelineAria')}"></div>
         <span id="tlab"></span>
       </div>
-      <div class="layers" role="group" aria-label="图层">
-        <span class="lt">图层</span>
-        <label class="chip"><input type="checkbox" data-layer="orb" checked>轨道</label>
-        <label class="chip"><input type="checkbox" data-layer="arrows" checked>弯箭头</label>
-        <label class="chip"><input type="checkbox" data-layer="charges" checked>电荷</label>
-        <label class="chip"><input type="checkbox" data-layer="lp" checked>孤对电子</label>
-        <label class="chip"><input type="checkbox" data-layer="labels" checked>原子标签</label>
+      <div class="layers" role="group" aria-label="${t('layers')}">
+        <span class="lt">${t('layers')}</span>
+        <label class="chip"><input type="checkbox" data-layer="orb" checked>${t('layerOrb')}</label>
+        <label class="chip"><input type="checkbox" data-layer="arrows" checked>${t('layerArrows')}</label>
+        <label class="chip"><input type="checkbox" data-layer="charges" checked>${t('layerCharges')}</label>
+        <label class="chip"><input type="checkbox" data-layer="lp" checked>${t('layerLp')}</label>
+        <label class="chip"><input type="checkbox" data-layer="labels" checked>${t('layerLabels')}</label>
       </div>
-      <button class="btn" id="bPng"><svg viewBox="0 0 16 16"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>导出 PNG</button>
+      <button class="btn" id="bPng"><svg viewBox="0 0 16 16"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>${t('exportPng')}</button>
     </footer>
   </div>
 </div>`;
 
 export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, reactionId: string): Page {
-  root.innerHTML = SHELL;
+  root.innerHTML = SHELL();
   const q = <T extends Element = HTMLElement>(sel: string) => $<T>(root, sel);
   const bar = topbar(s);
   q('.topbar-slot').replaceWith(bar.el);
@@ -118,7 +125,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
   try {
     viewer = new Viewer(q('#gl'));
   } catch (err) {
-    q('#errmsg').textContent = '无法创建 WebGL 渲染器，3D 视图不可用（其余内容仍可查看）。' + String((err as Error)?.message ?? err);
+    q('#errmsg').textContent = t('noWebgl') + String((err as Error)?.message ?? err);
     q('#err').hidden = false;
   }
   const prof = new ProfileView(q('#prof'), (x, snap) => {
@@ -150,6 +157,9 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
   const debug: DebugInfo = { id: '', ready: false, keyframes: 0, near: 0, t: 0, total: 0, playing: false, variant: '', memory: { geometries: 0, textures: 0 } };
   window.__CU__ = debug;
 
+  /* ---------- side panels: drag the gutters to resize, fold buttons collapse ---------- */
+  const layout = panelLayout(q('.vgrid'), q('#left'), q('#right'), q('#gutL'), q('#gutR'), q('#foldL'), q('#foldR'));
+
   /* ---------- left list ---------- */
   const buildList = () => {
     const filter = (q('#q') as HTMLInputElement).value.trim().toLowerCase().replace(/\s+/g, '');
@@ -158,16 +168,18 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     const own = s.catalog.filter((e) => e.module === moduleId);
     const xl = s.catalog.filter((e) => e.module !== moduleId && e.crossLinks.includes(moduleId));
     const item = (e: (typeof own)[number]) => {
-      if (!match(e.name, e.id, e.code)) return '';
-      const inner = `<span class="no">${esc(e.code)}</span><span class="nm">${esc(e.name)}</span>`;
-      if (!isImplemented(s, e)) return `<span class="item" title="尚未实现">${inner}<span class="badge">待添加</span></span>`;
+      const nm = reactionName(e);
+      if (!match(nm + e.name, e.id, e.code)) return '';
+      const inner = `<span class="no">${esc(e.code)}</span><span class="nm">${esc(nm)}</span>`;
+      if (!isImplemented(s, e)) return `<span class="item" title="${t('notImpl')}">${inner}<span class="badge">${t('pending')}</span></span>`;
       const cur = e.module === moduleId && e.id === ui.id;
       return `<a class="item" href="${reactionHref(s, e)}"${cur ? ' aria-current="page"' : ''}>${inner}</a>`;
     };
-    const mz = s.modules.find((m) => m.id === moduleId)?.zh ?? moduleId;
+    const mm = s.modules.find((m) => m.id === moduleId);
+    const mz = mm ? moduleName(mm) : moduleId;
     let h = `<div class="mhd">${esc(mz)}</div>` + own.map(item).join('');
     const xs = xl.map(item).join('');
-    if (xs) h += `<div class="mhd">其他模块中的相关反应</div>` + xs;
+    if (xs) h += `<div class="mhd">${t('relatedOther')}</div>` + xs;
     q('#list').innerHTML = h;
   };
   q('#q').addEventListener('input', buildList);
@@ -188,22 +200,22 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     q('#ovTitle .eq').textContent = C.rx.equation;
     // a branch may change the system (e.g. base- vs acid-catalysed), so its charge is read from it
     const nq = C.rx.netCharge;
-    q('#netq').textContent = '体系总电荷：' + (nq === 0 ? '0' : (nq > 0 ? '+' : '−') + Math.abs(nq)) + '（每帧守恒）';
+    q('#netq').textContent = t('netCharge', { q: nq === 0 ? '0' : (nq > 0 ? '+' : '−') + Math.abs(nq) });
     const tl = q<HTMLInputElement>('#tl');
     tl.max = String(C.total);
     tl.step = String(C.total / 400);
     q('#ticks').innerHTML = C.K.map((k) => `<i style="left:${((k.t / C.total) * 100).toFixed(2)}%"></i>`).join('');
     q('#steps').innerHTML = C.K.map(
       (k, i) =>
-        `<li><button class="step" data-i="${i}"><span class="sn">${i + 1}</span><span>${esc(k.src.title)}${k.src.ts && !k.src.title.includes('‡') ? ' ‡' : ''}</span></button><div class="sd" hidden><p>${richText(k.src.text)}</p>${k.src.orb ? `<p class="orbt"><b>轨道相互作用（定性示意）</b>${richText(k.src.orb)}</p>` : ''}${k.src.photo ? `<p class="orbt" style="border-left-color:#7a4cc2"><b>光激发</b>${richText(k.src.photo)}</p>` : ''}</div></li>`,
+        `<li><button class="step" data-i="${i}"><span class="sn">${i + 1}</span><span>${esc(k.src.title)}${k.src.ts && !k.src.title.includes('‡') ? ' ‡' : ''}</span></button><div class="sd" hidden><p>${richText(k.src.text)}</p>${k.src.orb ? `<p class="orbt"><b>${t('orbHead')}</b>${richText(k.src.orb)}</p>` : ''}${k.src.photo ? `<p class="orbt" style="border-left-color:#7a4cc2"><b>${t('photoHead')}</b>${richText(k.src.photo)}</p>` : ''}</div></li>`,
     ).join('');
-    q('#stepcount').textContent = `${C.K.length} 个关键帧`;
+    q('#stepcount').textContent = t('nKeyframes', { n: C.K.length });
     ui.lastNear = -1;
     if (viewer) {
       try {
         viewer.load(C, keepView);
       } catch (err) {
-        q('#errmsg').textContent = '3D 场景加载失败：' + String((err as Error)?.message ?? err);
+        q('#errmsg').textContent = t('scene3dFail') + String((err as Error)?.message ?? err);
         q('#err').hidden = false;
       }
     }
@@ -215,17 +227,17 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     prof.draw(base, cur);
     const d = spanOf(cur) - spanOf(base);
     let head: string;
-    if (Math.abs(d) < 0.015) head = '决速步能垒与默认条件基本相同（定性）。';
-    else if (d > 0.3) head = '决速步能垒显著高于默认条件（定性），在该条件下这一机理很难进行。';
-    else if (d > 0) head = '决速步能垒高于默认条件（定性），反应变慢。';
-    else head = '决速步能垒低于默认条件（定性），反应变快。';
+    if (Math.abs(d) < 0.015) head = t('conclSame');
+    else if (d > 0.3) head = t('conclMuchHigher');
+    else if (d > 0) head = t('conclHigher');
+    else head = t('conclLower');
     const rb = rdsOf(base);
     const rc = rdsOf(cur);
-    if (rb !== rc && rc >= 0) head += ` 决速步变为 ${cur[rc].label}。`;
+    if (rb !== rc && rc >= 0) head += t('rdsBecomes', { x: cur[rc].label });
     const v = variantOf(rx, ui.sel);
     const vOpt = rx.variantFactor ? rx.factors.find((f) => f.id === rx.variantFactor) : undefined;
-    let h = `<p class="head">结论：${esc(head)}</p>`;
-    if (v && vOpt) h += `<p class="note" style="margin:0 0 6px">动画已切换到分支路径：${esc(vOpt.options.find((o) => o.variant === v)?.label ?? v)}</p>`;
+    let h = `<p class="head">${t('conclusion')}${esc(head)}</p>`;
+    if (v && vOpt) h += `<p class="note" style="margin:0 0 6px">${esc(t('branch', { x: vOpt.options.find((o) => o.variant === v)?.label ?? v }))}</p>`;
     h += `<ul>${ev.lines.map((l) => `<li><b>${esc(l.f)}</b>：${richText(l.t)}</li>`).join('')}</ul>`;
     const jumps = [...new Set(ev.jumps)];
     if (jumps.length) {
@@ -235,8 +247,8 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
           if (!e) return '';
           const ok = isImplemented(s, e);
           return ok
-            ? `<a class="btn jump" href="${reactionHref(s, e)}">机理改变 → 查看 ${esc(e.name)}</a>`
-            : `<button class="btn jump" disabled>机理改变 → ${esc(e.name)}（待添加）</button>`;
+            ? `<a class="btn jump" href="${reactionHref(s, e)}">${esc(t('jumpTo', { x: reactionName(e) }))}</a>`
+            : `<button class="btn jump" disabled>${esc(t('jumpPending', { x: reactionName(e) }))}</button>`;
         })
         .join('')}</div>`;
     }
@@ -255,15 +267,15 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     ui.module = mod;
     debug.ready = false;
     debug.id = id;
-    bar.setCurrent(mod, e ? e.name : id);
+    bar.setCurrent(mod, e ? reactionName(e) : id);
     buildList();
     if (!e || !isImplemented(s, e)) {
       setPlaying(false);
       viewer?.clear();
       ui.C = null;
-      q('#ovTitle h2').textContent = e ? e.name : id;
+      q('#ovTitle h2').textContent = e ? reactionName(e) : id;
       q('#ovTitle .eq').textContent = '';
-      showNotFound(e ? '这个反应已列入目录，但尚未实现（待添加）。' : '目录中没有这个反应。');
+      showNotFound(e ? t('notImplMsg') : t('notInCatalog'));
       ['#steps', '#factors', '#concl', '#caveats', '#prof', '#ovStep'].forEach((sel) => (q(sel).innerHTML = ''));
       cyc.draw(undefined);
       q('#cycWrap').hidden = true;
@@ -273,9 +285,16 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     try {
       rx = await s.loaders[`${mod}/${id}`]();
     } catch (err) {
-      showNotFound('反应数据加载失败：' + String((err as Error)?.message ?? err));
+      showNotFound(t('dataLoadFail') + String((err as Error)?.message ?? err));
       return;
     }
+    // text in the current language (the Chinese source where a translation is missing)
+    const loc = await localizeReaction(rx, mod);
+    if (token !== ui.token) return;
+    rx = loc.rx;
+    const tn = q('#ovTrans');
+    tn.hidden = !loc.total;
+    tn.textContent = loc.missing ? t('untranslated') : t('translatedNotice');
     if (token !== ui.token) return;
     if (viewer) q('#err').hidden = true;
     ui.rx = rx;
@@ -285,12 +304,12 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     try {
       ui.C = compiledFor(ui.sel);
     } catch (err) {
-      showNotFound('反应数据有误：' + String((err as Error)?.message ?? err));
+      showNotFound(t('dataBad') + String((err as Error)?.message ?? err));
       return;
     }
     ui.t = 0;
-    document.title = `${e.name} · CHEMICAL UNIVERSE`;
-    q('#ovTitle h2').innerHTML = `${esc(e.name)} <span class="badge">${esc(e.code)}</span>${e.disputed !== 'no' ? ' <span class="disp">存在争议</span>' : ''}`;
+    document.title = `${reactionName(e)} · CHEMICAL UNIVERSE`;
+    q('#ovTitle h2').innerHTML = `${esc(reactionName(e))} <span class="badge">${esc(e.code)}</span>${e.disputed !== 'no' ? ` <span class="disp">${t('disputed')}</span>` : ''}`;
     q('#cycWrap').hidden = !rx.cycle;
     q('.vgrid').classList.toggle('has-cycle', !!rx.cycle);
     cyc.draw(rx.cycle);
@@ -317,7 +336,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     const st = stateAt(C, ui.t);
     ui.st = st;
     q<HTMLInputElement>('#tl').value = String(ui.t);
-    q('#tlab').textContent = `关键帧 ${st.near + 1}/${C.K.length}`;
+    q('#tlab').textContent = t('keyframeOf', { i: st.near + 1, n: C.K.length });
     prof.mark(st.ep);
     cyc.mark(st.ep);
     if (st.near !== ui.lastNear) {
@@ -348,7 +367,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
   function setPlaying(p: boolean) {
     ui.playing = p;
     debug.playing = p;
-    q('#bPlay').innerHTML = p ? PAUSE : PLAY;
+    q('#bPlay').innerHTML = p ? PAUSE() : PLAY();
   }
   const stepNav = (dir: number) => {
     if (!ui.C || !ui.st) return;
@@ -396,7 +415,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     try {
       C = compiledFor(ui.sel);
     } catch (err) {
-      showNotFound('分支路径数据有误：' + String((err as Error)?.message ?? err));
+      showNotFound(t('branchBad') + String((err as Error)?.message ?? err));
       return;
     }
     if (C !== ui.C) {
@@ -425,7 +444,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
   /* ---------- PNG export ---------- */
   q('#bPng').addEventListener('click', async () => {
     if (!viewer || !ui.C || !ui.st) {
-      toast('3D 视图不可用，无法导出');
+      toast(t('pngNo3d'));
       return;
     }
     viewer.apply(ui.st, ui.layers);
@@ -448,14 +467,14 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     ctx.fillText(e?.name ?? ui.id, 14 * k, 26 * k);
     ctx.fillStyle = '#5a6673';
     ctx.font = `400 ${12 * k}px ${FONT}`;
-    ctx.fillText(`关键帧 ${ui.st.near + 1}/${ui.C.K.length}：${K.src.title}`, 14 * k, 46 * k);
-    if (viewer.anyOrb) ctx.fillText('轨道为定性示意（蓝 / 橙 = 两种相位）', 14 * k, H - 14 * k);
+    ctx.fillText(`${t('keyframeOf', { i: ui.st.near + 1, n: ui.C.K.length })}：${K.src.title}`, 14 * k, 46 * k);
+    if (viewer.anyOrb) ctx.fillText(t('pngQual'), 14 * k, H - 14 * k);
     ctx.textAlign = 'right';
     ctx.fillText('CHEMICAL UNIVERSE', W - 14 * k, H - 14 * k);
     const fname = `${ui.id}-keyframe${ui.st.near + 1}.png`;
     const blob = await new Promise<Blob | null>((r) => cv.toBlob(r, 'image/png'));
     if (!blob) {
-      toast('导出失败');
+      toast(t('exportFail'));
       return;
     }
     const url = URL.createObjectURL(blob);
@@ -466,7 +485,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    toast('已导出 ' + fname);
+    toast(t('exported', { f: fname }));
   });
 
   /* ---------- render loop (renders only when something changed) ---------- */
@@ -501,11 +520,131 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
       void select(params[0], params[1]);
     },
     destroy() {
+      layout.destroy();
       cancelAnimationFrame(raf);
       document.removeEventListener('keydown', onKey);
       bar.destroy();
       viewer?.destroy();
       if (window.__CU__ === debug) delete window.__CU__;
+    },
+  };
+}
+
+/* ---------- resizable / collapsible side panels ---------- */
+const LAYOUT_KEY = 'cu.layout';
+const FOLDED = 38; // width of a collapsed side panel (px)
+const MIN_SIDE = { left: 160, right: 260 };
+const MIN_STAGE = 320;
+interface LayoutState { lw?: number; rw?: number; lc?: boolean; rc?: boolean }
+
+function panelLayout(grid: HTMLElement, left: HTMLElement, right: HTMLElement, gutL: HTMLElement, gutR: HTMLElement, foldL: HTMLElement, foldR: HTMLElement) {
+  let st: LayoutState = {};
+  try {
+    st = JSON.parse(localStorage.getItem(LAYOUT_KEY) || '{}') as LayoutState;
+  } catch {
+    st = {};
+  }
+  const save = () => {
+    try {
+      localStorage.setItem(LAYOUT_KEY, JSON.stringify(st));
+    } catch {
+      /* storage unavailable: the layout simply is not remembered */
+    }
+  };
+  const apply = () => {
+    // an empty value removes the inline override, so the CSS default (and its media queries) applies
+    grid.style.setProperty('--lw', st.lc ? FOLDED + 'px' : st.lw ? st.lw + 'px' : '');
+    grid.style.setProperty('--rw', st.rc ? FOLDED + 'px' : st.rw ? st.rw + 'px' : '');
+    left.classList.toggle('collapsed', !!st.lc);
+    right.classList.toggle('collapsed', !!st.rc);
+    foldL.setAttribute('aria-expanded', String(!st.lc));
+    foldR.setAttribute('aria-expanded', String(!st.rc));
+    foldL.title = st.lc ? t('unfoldL') : t('foldL');
+    foldR.title = st.rc ? t('unfoldR') : t('foldR');
+  };
+  /* the widest a side panel may get while the 3D stage keeps MIN_STAGE */
+  const maxFor = (side: 'left' | 'right') => {
+    const cs = getComputedStyle(grid);
+    const inner = grid.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - gutL.offsetWidth - gutR.offsetWidth;
+    const other = side === 'left' ? right.offsetWidth : left.offsetWidth;
+    return Math.max(MIN_SIDE[side], inner - other - MIN_STAGE);
+  };
+  const setWidth = (side: 'left' | 'right', w: number) => {
+    const v = Math.round(Math.min(Math.max(w, MIN_SIDE[side]), maxFor(side)));
+    if (side === 'left') {
+      st.lw = v;
+      st.lc = false;
+    } else {
+      st.rw = v;
+      st.rc = false;
+    }
+    apply();
+  };
+  const toggle = (side: 'left' | 'right') => {
+    if (side === 'left') st.lc = !st.lc;
+    else st.rc = !st.rc;
+    apply();
+    save();
+  };
+  const offs: (() => void)[] = [];
+  const on = <K extends keyof HTMLElementEventMap>(el: HTMLElement, ev: K, fn: (e: HTMLElementEventMap[K]) => void) => {
+    el.addEventListener(ev, fn);
+    offs.push(() => el.removeEventListener(ev, fn));
+  };
+  on(foldL, 'click', () => toggle('left'));
+  on(foldR, 'click', () => toggle('right'));
+  for (const [gut, side, panel] of [[gutL, 'left', left], [gutR, 'right', right]] as const) {
+    let x0 = 0;
+    let w0 = 0;
+    const sign = side === 'left' ? 1 : -1;
+    on(gut, 'pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      x0 = e.clientX;
+      // dragging a collapsed panel opens it from its folded width
+      w0 = panel.classList.contains('collapsed') ? MIN_SIDE[side] : panel.offsetWidth;
+      gut.setPointerCapture(e.pointerId);
+      gut.classList.add('drag');
+      document.body.classList.add('resizing');
+    });
+    on(gut, 'pointermove', (e) => {
+      if (!gut.hasPointerCapture(e.pointerId)) return;
+      setWidth(side, w0 + sign * (e.clientX - x0));
+    });
+    const end = (e: PointerEvent) => {
+      if (!gut.hasPointerCapture(e.pointerId)) return;
+      gut.releasePointerCapture(e.pointerId);
+      gut.classList.remove('drag');
+      document.body.classList.remove('resizing');
+      save();
+    };
+    on(gut, 'pointerup', end);
+    on(gut, 'pointercancel', end);
+    on(gut, 'dblclick', () => {
+      if (side === 'left') {
+        delete st.lw;
+        st.lc = false;
+      } else {
+        delete st.rw;
+        st.rc = false;
+      }
+      apply();
+      save();
+    });
+    on(gut, 'keydown', (e) => {
+      const step = e.shiftKey ? 48 : 16;
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      const cur = panel.classList.contains('collapsed') ? MIN_SIDE[side] : panel.offsetWidth;
+      setWidth(side, cur + sign * (e.key === 'ArrowRight' ? step : -step));
+      save();
+    });
+  }
+  apply();
+  return {
+    destroy() {
+      offs.forEach((f) => f());
+      document.body.classList.remove('resizing');
     },
   };
 }

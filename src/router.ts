@@ -3,6 +3,7 @@ import { subjectById } from './registry.ts';
 import { homePage } from './pages/home.ts';
 import { overviewPage } from './pages/overview.ts';
 import { esc } from './dom.ts';
+import { LANG_EVENT, t } from './i18n/index.ts';
 
 export interface Page {
   /** pages of the same kind are updated in place instead of re-mounted */
@@ -24,7 +25,7 @@ export function parseHash(h: string): { parts: string[]; query: URLSearchParams 
 export function startRouter(root: HTMLElement) {
   let page: Page | null = null;
   let nav = 0;
-  const render = () => {
+  const render = (force = false) => {
     const token = ++nav;
     const { parts, query } = parseHash(location.hash);
     const subj = parts[0] ? subjectById(parts[0]) : undefined;
@@ -38,7 +39,7 @@ export function startRouter(root: HTMLElement) {
       params = [parts[1], parts[2]];
     } else kind = 'missing';
 
-    if (page && page.kind === kind && page.update) {
+    if (!force && page && page.kind === kind && page.update) {
       page.update(params, query);
       return;
     }
@@ -51,7 +52,7 @@ export function startRouter(root: HTMLElement) {
     else if (kind.startsWith('overview:')) page = overviewPage(root, subj!, query);
     else if (kind.startsWith('reaction:')) {
       // the viewer (and three.js) is a separate chunk, loaded only when a reaction is opened
-      root.innerHTML = '<div class="notyet">加载中…</div>';
+      root.innerHTML = `<div class="notyet">${t('loading')}</div>`;
       page = { kind: 'loading', destroy() {} };
       import('./pages/reaction.ts').then(
         (m) => {
@@ -60,14 +61,16 @@ export function startRouter(root: HTMLElement) {
           page = m.reactionPage(root, subj!, params[0], params[1]);
         },
         (err) => {
-          if (token === nav) root.innerHTML = `<div class="notyet"><h2>加载失败</h2><p>${esc(String(err))}</p></div>`;
+          if (token === nav) root.innerHTML = `<div class="notyet"><h2>${t('loadFail')}</h2><p>${esc(String(err))}</p></div>`;
         },
       );
     } else {
-      root.innerHTML = `<div class="notyet"><h2>页面不存在</h2><p>找不到 <code>${esc(location.hash)}</code>。</p><p><a href="#/">返回首页</a></p></div>`;
+      root.innerHTML = `<div class="notyet"><h2>${t('notFound')}</h2><p>${t('notFoundBody', { h: `<code>${esc(location.hash)}</code>` })}</p><p><a href="#/">${t('backHome')}</a></p></div>`;
       page = { kind: 'missing', destroy() {} };
     }
   };
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => render());
+  // a language change re-mounts the current page in the new language
+  window.addEventListener(LANG_EVENT, () => render(true));
   render();
 }

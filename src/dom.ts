@@ -1,3 +1,4 @@
+import { allOf } from './i18n/index.ts';
 // Small DOM helpers shared by the pages.
 export const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -25,7 +26,10 @@ export function toast(msg: string) {
   toastT = window.setTimeout(() => (t!.hidden = true), 2600);
 }
 
-/** markers used in data text: "待核实" and "存在争议" become badges */
+/** markers used in data text ("待核实" / "存在争议" and their translations) become badges */
+const rx = (xs: string[]) => new RegExp(xs.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+const TBD = rx(allOf('tbd'));
+const DISP = rx(allOf('disputed'));
 export function richText(s: string): string {
-  return esc(s).replace(/待核实/g, '<span class="tbd">待核实</span>').replace(/存在争议/g, '<span class="disp">存在争议</span>');
+  return esc(s).replace(TBD, '<span class="tbd">$&</span>').replace(DISP, '<span class="disp">$&</span>');
 }
