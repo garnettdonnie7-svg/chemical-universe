@@ -8,11 +8,13 @@ import { CycleView } from '../engine/cycle.ts';
 import { entryById, isImplemented, reactionHref, type Subject } from '../registry.ts';
 import { $, esc, reduceMotion, richText, toast } from '../dom.ts';
 import { topbar } from './chrome.ts';
-import { moduleName, reactionName, t } from '../i18n/index.ts';
+import { lang, moduleName, reactionName, t } from '../i18n/index.ts';
 import { localizeReaction } from '../i18n/rx.ts';
 import type { Page } from '../router.ts';
 
 const FONT = '"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif';
+/** full-width colon in Chinese / Japanese text, ASCII colon otherwise */
+const COLON = () => (lang() === 'zh' || lang() === 'ja' ? '：' : ': ');
 const PLAY = () => '<svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>' + t('play');
 const PAUSE = () => '<svg viewBox="0 0 16 16"><path d="M3 2h4v12H3zM9 2h4v12H9z"/></svg>' + t('pause');
 
@@ -238,7 +240,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     const vOpt = rx.variantFactor ? rx.factors.find((f) => f.id === rx.variantFactor) : undefined;
     let h = `<p class="head">${t('conclusion')}${esc(head)}</p>`;
     if (v && vOpt) h += `<p class="note" style="margin:0 0 6px">${esc(t('branch', { x: vOpt.options.find((o) => o.variant === v)?.label ?? v }))}</p>`;
-    h += `<ul>${ev.lines.map((l) => `<li><b>${esc(l.f)}</b>：${richText(l.t)}</li>`).join('')}</ul>`;
+    h += `<ul>${ev.lines.map((l) => `<li><b>${esc(l.f)}</b>${COLON()}${richText(l.t)}</li>`).join('')}</ul>`;
     const jumps = [...new Set(ev.jumps)];
     if (jumps.length) {
       h += `<div class="jumps">${jumps
@@ -467,7 +469,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     ctx.fillText(e?.name ?? ui.id, 14 * k, 26 * k);
     ctx.fillStyle = '#5a6673';
     ctx.font = `400 ${12 * k}px ${FONT}`;
-    ctx.fillText(`${t('keyframeOf', { i: ui.st.near + 1, n: ui.C.K.length })}：${K.src.title}`, 14 * k, 46 * k);
+    ctx.fillText(`${t('keyframeOf', { i: ui.st.near + 1, n: ui.C.K.length })}${COLON()}${K.src.title}`, 14 * k, 46 * k);
     if (viewer.anyOrb) ctx.fillText(t('pngQual'), 14 * k, H - 14 * k);
     ctx.textAlign = 'right';
     ctx.fillText('CHEMICAL UNIVERSE', W - 14 * k, H - 14 * k);

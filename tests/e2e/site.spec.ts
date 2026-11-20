@@ -175,3 +175,18 @@ test('unknown routes and unimplemented reactions are handled', async ({ page }) 
   await expect(page.locator('.notyet')).toContainText('页面不存在');
   w.check();
 });
+
+test('translated reaction texts: substitution module in English has no Chinese left', async ({ browser }) => {
+  const ctx = await browser.newContext({ locale: 'en-US', viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const w = watchErrors(page);
+  for (const id of ['sn2', 'sn1', 'benzyne']) {
+    await openReaction(page, 'substitution', id);
+    await expect(page.locator('#ovTrans')).toHaveText(/Translated from the Chinese original/);
+    const text = await page.locator('#right').innerText();
+    expect(text).not.toMatch(/[一-鿿]/);
+  }
+  await page.screenshot({ path: join(SHOTS, 'lang-en-sn1.png') });
+  w.check();
+  await ctx.close();
+});
