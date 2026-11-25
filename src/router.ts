@@ -1,6 +1,9 @@
-// Hash router: #/  ·  #/<subject>[?m=<module>]  ·  #/<subject>/<module>/<reaction>
-import { subjectById } from './registry.ts';
+// Hash router: #/  ·  #/library  ·  #/about  ·  #/<subject>[?m=<module>]  ·  #/<subject>/<module>/<item>
+// Reserved section words (RESERVED) are matched before subjects; sections not built yet show a placeholder.
+import { RESERVED, partOfModule, subjectById } from './registry.ts';
 import { homePage } from './pages/home.ts';
+import { libraryPage } from './pages/library.ts';
+import { aboutPage, buildingPage } from './pages/about.ts';
 import { overviewPage } from './pages/overview.ts';
 import { esc } from './dom.ts';
 import { LANG_EVENT, t } from './i18n/index.ts';
@@ -28,13 +31,20 @@ export function startRouter(root: HTMLElement) {
   const render = (force = false) => {
     const token = ++nav;
     const { parts, query } = parseHash(location.hash);
-    const subj = parts[0] ? subjectById(parts[0]) : undefined;
+    const reserved = parts[0] && RESERVED.includes(parts[0]);
+    const subj = parts[0] && !reserved ? subjectById(parts[0]) : undefined;
     let kind = 'home';
     let params: string[] = [];
     if (parts.length === 0) kind = 'home';
+    else if (reserved) {
+      // built sections are single pages for now; every other section word shows the placeholder
+      if (parts[0] === 'library' || parts[0] === 'about') kind = parts.length === 1 ? parts[0] : 'missing';
+      else kind = 'building';
+    }
     else if (!subj) kind = 'missing';
     else if (parts.length === 1) kind = 'overview:' + subj.id;
-    else if (parts.length === 3) {
+    else if (parts.length === 3 && partOfModule(subj, parts[1]) !== 'knowledge') {
+      // reaction modules (and unknown modules, which the reaction page reports as not found)
       kind = 'reaction:' + subj.id;
       params = [parts[1], parts[2]];
     } else kind = 'missing';
@@ -49,6 +59,9 @@ export function startRouter(root: HTMLElement) {
     window.scrollTo(0, 0);
     document.title = 'CHEMICAL UNIVERSE';
     if (kind === 'home') page = homePage(root);
+    else if (kind === 'library') page = libraryPage(root);
+    else if (kind === 'about') page = aboutPage(root);
+    else if (kind === 'building') page = buildingPage(root);
     else if (kind.startsWith('overview:')) page = overviewPage(root, subj!, query);
     else if (kind.startsWith('reaction:')) {
       // the viewer (and three.js) is a separate chunk, loaded only when a reaction is opened

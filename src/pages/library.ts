@@ -1,23 +1,12 @@
-// Home: the valence molecular-orbital diagram of N2; each MO level is one subject.
-// Registered subjects are links; the others are shown as "建设中" and become links once registered.
-import { subjectById } from '../registry.ts';
+// Chemistry library (#/library): the valence molecular-orbital diagram of N2; each MO level is one subject.
+// Every level links to its subject overview with the same style and hit area; subjects whose content is
+// still empty carry an "under construction" tag.
+import { SUBJECTS, isEmptySubject } from '../registry.ts';
 import { esc, reduceMotion } from '../dom.ts';
-import { searchBox } from '../search.ts';
-import { langSwitch, subjectNames, t, type UiKey } from '../i18n/index.ts';
+import { subjectNames, t, type UiKey } from '../i18n/index.ts';
+import { footer, topbar } from './chrome.ts';
 import type { Page } from '../router.ts';
 
-/* ---------- the eight subjects (ids are the registry ids to use when a subject is added) ---------- */
-interface Disc { id: string; zh: string; en: string }
-const DISCS: Disc[] = [
-  { id: 'organic', zh: '有机化学', en: 'Organic Chemistry' },
-  { id: 'inorganic', zh: '无机化学', en: 'Inorganic Chemistry' },
-  { id: 'physical', zh: '物理化学', en: 'Physical Chemistry' },
-  { id: 'analytical', zh: '分析化学', en: 'Analytical Chemistry' },
-  { id: 'polymer', zh: '高分子与超分子化学', en: 'Polymer & Supramolecular Chemistry' },
-  { id: 'biochemistry', zh: '生物化学', en: 'Biochemistry' },
-  { id: 'medicinal', zh: '药物化学', en: 'Medicinal Chemistry' },
-  { id: 'materials', zh: '材料化学', en: 'Materials Chemistry' },
-];
 
 /* ---------- N2 valence MO diagram (qualitative; s–p mixing puts π2p below σ2p) ----------
    e: fraction of the plot height from the top (0 = highest energy). Bonding MOs lie below their
@@ -121,7 +110,8 @@ function render(host: HTMLElement): void {
   const mid: [number, number] = [aoL[1] + gapAO, aoR[0] - gapAO];
   const midW = mid[1] - mid[0];
   const pairGap = narrow ? 10 : 24;
-  const lineW = (s: Slot) => (s.pair ? Math.min((midW - pairGap) / 2, 220) : Math.min(midW, narrow ? midW * 0.7 : 260));
+  // every subject level has the same length (and so the same hit width), paired or not
+  const lineW = (_s: Slot) => Math.min((midW - pairGap) / 2, 220);
   const labW = (s: Slot) => (s.pair ? (midW - pairGap) / 2 : Math.min(midW, 300));
   const xOf = (s: Slot): [number, number] => {
     const w = lineW(s);
@@ -131,18 +121,17 @@ function render(host: HTMLElement): void {
   };
   /* labels */
   // main name in the interface language (wrapped), then the English name unless the interface is English
-  interface Lab { zh: string[]; en: string[]; status: string; h: number; href: string | null }
+  interface Lab { zh: string[]; en: string[]; status: string; h: number; href: string }
   const labs: Record<string, Lab> = {};
   for (const s of SLOTS) {
-    const disc = DISCS.find((x) => x.id === s.subject)!;
-    const reg = subjectById(disc.id);
-    const [mainName, enName] = subjectNames(disc.id, reg ?? disc);
-    const status = reg ? '' : t('building');
+    const subj = SUBJECTS.find((x) => x.id === s.subject)!;
+    const [mainName, enName] = subjectNames(subj.id, subj);
+    const status = isEmptySubject(subj) ? t('building') : '';
     const zh = wrap(mainName, labW(s), zhPx);
     // the status tag goes after the last line, or on a line of its own when it does not fit there
     if (status && tw(zh[zh.length - 1], zhPx) + 6 + tw(status, enPx) > labW(s)) zh.push('');
     const en = enName ? wrap(enName, labW(s), enPx) : [];
-    labs[s.k] = { zh, en, status, h: zh.length * lh(zhPx) + en.length * lh(enPx), href: reg ? `#/${reg.id}` : null };
+    labs[s.k] = { zh, en, status, h: zh.length * lh(zhPx) + en.length * lh(enPx), href: `#/${subj.id}` };
   }
   const labH = (s: Slot) => labs[s.k].h;
   /* vertical: fill the viewport below the header, but always leave room for each label under its level */
@@ -222,17 +211,12 @@ function render(host: HTMLElement): void {
     const sym = `<text class="sym msym" x="${symX}" y="${y + symPx * 0.35}" text-anchor="${s.pair === 'a' ? 'end' : 'start'}">${s.sym}</text>`;
     const hTop = y - 22;
     const hBot = Math.max(y + 12 + L.h + 4, y + 22);
-    let line = '';
-    if (L.href) {
-      defs += `<linearGradient id="g${s.k}" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x1}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--mo-line-2)"/><stop offset=".5" style="stop-color:var(--mo-line)"/><stop offset="1" style="stop-color:var(--mo-line-2)"/></linearGradient>`;
-      line = `<line class="glow" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" filter="url(#moGlow)"/><line class="lvl" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" pathLength="1" stroke="url(#g${s.k})"/>`;
-    } else line = `<line class="lvl" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" pathLength="1"/>`;
+    defs += `<linearGradient id="g${s.k}" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x1}" y1="0" y2="0"><stop offset="0" style="stop-color:var(--mo-line-2)"/><stop offset=".5" style="stop-color:var(--mo-line)"/><stop offset="1" style="stop-color:var(--mo-line-2)"/></linearGradient>`;
+    const line = `<line class="glow" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" filter="url(#moGlow)"/><line class="lvl" x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" pathLength="1" stroke="url(#g${s.k})"/>`;
     const inner = `${floatG(s)}<rect class="hit" x="${x0 - 4}" y="${hTop}" width="${Math.max(44, x1 - x0 + 8)}" height="${hBot - hTop}" rx="6"/>${line}${sym}<g class="lab">${txt}</g>`;
     const aria = `${L.zh.join(' ').trim()}${L.en.length ? ` (${L.en.join(' ')})` : ''}${L.status ? ` · ${L.status}` : ''}`;
     const data = `data-s="${s.k}" data-c="${key}" data-ao="${s.ao}" data-mo="${s.mo}" data-sym="${s.sym}" data-y="${y}" style="--i:${order(s) + 1}"`;
-    g += L.href
-      ? `<a class="mo link intro" href="${L.href}" ${data} aria-label="${esc(aria)}">${inner}</a>`
-      : `<g class="mo na intro" ${data} role="img" aria-label="${esc(aria)}">${inner}</g>`;
+    g += `<a class="mo link intro" href="${L.href}" ${data} aria-label="${esc(aria)}">${inner}</a>`;
   }
   // caption to the right of the axis label
   const noteX = ax + 8 + tw(t('axisE'), narrow ? 10 : 12.5) + 14;
@@ -275,14 +259,17 @@ function render(host: HTMLElement): void {
   });
 }
 
-export function homePage(root: HTMLElement): Page {
+export function libraryPage(root: HTMLElement): Page {
+  const bar = topbar();
   const el = document.createElement('div');
-  el.className = 'home';
-  el.innerHTML = `<header class="hhead"><div class="ttl"><h1>CHEMICAL UNIVERSE</h1><p>${esc(t('subtitle'))}</p></div></header><main class="hplot" aria-label="${esc(t('subjectsAria'))}"></main>`;
-  el.querySelector('.hhead')!.appendChild(searchBox());
-  el.querySelector('.hhead')!.appendChild(langSwitch());
+  el.className = 'home library';
+  el.appendChild(bar.el);
+  const head = document.createElement('div');
+  head.innerHTML = `<header class="hhead"><div class="ttl"><h1>${esc(t('library'))}</h1><p>${esc(t('libraryLead'))}</p><p class="lnote">${esc(t('layoutNote'))}</p></div></header><main class="hplot" aria-label="${esc(t('subjectsAria'))}"></main>`;
+  el.append(...head.childNodes);
+  el.appendChild(footer());
   root.appendChild(el);
-  document.title = 'CHEMICAL UNIVERSE';
+  document.title = `${t('library')} · CHEMICAL UNIVERSE`;
   const host = el.querySelector<HTMLElement>('.hplot')!;
   let last = '';
   const draw = () => {
@@ -295,9 +282,10 @@ export function homePage(root: HTMLElement): Page {
   ro.observe(host);
   draw();
   return {
-    kind: 'home',
+    kind: 'library',
     destroy() {
       ro.disconnect();
+      bar.destroy();
       el.remove();
     },
   };

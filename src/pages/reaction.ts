@@ -113,6 +113,7 @@ const SHELL = () => `
         <label class="chip"><input type="checkbox" data-layer="labels" checked>${t('layerLabels')}</label>
       </div>
       <button class="btn" id="bPng"><svg viewBox="0 0 16 16"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>${t('exportPng')}</button>
+      <a class="ctlfoot" href="#/about" title="${t('aiNotice')}">${t('about')}</a>
     </footer>
   </div>
 </div>`;
@@ -167,8 +168,8 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     const filter = (q('#q') as HTMLInputElement).value.trim().toLowerCase().replace(/\s+/g, '');
     const match = (name: string, id: string, code: string) => !filter || (name + id + code).toLowerCase().replace(/\s+/g, '').includes(filter);
     const moduleId = ui.module;
-    const own = s.catalog.filter((e) => e.module === moduleId);
-    const xl = s.catalog.filter((e) => e.module !== moduleId && e.crossLinks.includes(moduleId));
+    const own = s.reactions.catalog.filter((e) => e.module === moduleId);
+    const xl = s.reactions.catalog.filter((e) => e.module !== moduleId && e.crossLinks.includes(moduleId));
     const item = (e: (typeof own)[number]) => {
       const nm = reactionName(e);
       if (!match(nm + e.name, e.id, e.code)) return '';
@@ -177,7 +178,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
       const cur = e.module === moduleId && e.id === ui.id;
       return `<a class="item" href="${reactionHref(s, e)}"${cur ? ' aria-current="page"' : ''}>${inner}</a>`;
     };
-    const mm = s.modules.find((m) => m.id === moduleId);
+    const mm = s.reactions.modules.find((m) => m.id === moduleId);
     const mz = mm ? moduleName(mm) : moduleId;
     let h = `<div class="mhd">${esc(mz)}</div>` + own.map(item).join('');
     const xs = xl.map(item).join('');
@@ -264,7 +265,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
 
   async function select(mod: string, id: string) {
     const token = ++ui.token;
-    const e = s.catalog.find((x) => x.module === mod && x.id === id);
+    const e = s.reactions.catalog.find((x) => x.module === mod && x.id === id);
     ui.id = id;
     ui.module = mod;
     debug.ready = false;
@@ -285,7 +286,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     }
     let rx: Reaction;
     try {
-      rx = await s.loaders[`${mod}/${id}`]();
+      rx = await s.reactions.loaders[`${mod}/${id}`]();
     } catch (err) {
       showNotFound(t('dataLoadFail') + String((err as Error)?.message ?? err));
       return;

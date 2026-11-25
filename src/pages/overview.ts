@@ -1,28 +1,21 @@
-// Subject overview: one card per module with its reactions.
-import { isImplemented, reactionHref, type Subject } from '../registry.ts';
+// Subject overview (#/<subject>): the reaction part and the knowledge part, one card per module.
+// A part whose catalogue is still empty is shown as "under construction".
+import { PARTS, isEmptyPart, isEmptySubject, isImplemented, reactionHref, type Part, type PartId, type Subject } from '../registry.ts';
 import { esc } from '../dom.ts';
-import { topbar } from './chrome.ts';
+import { footer, topbar } from './chrome.ts';
 import type { Page } from '../router.ts';
 import { moduleName, reactionName, subjectNames, t } from '../i18n/index.ts';
 
-export function overviewPage(root: HTMLElement, s: Subject, query: URLSearchParams): Page {
-  const bar = topbar(s);
-  const page = document.createElement('div');
-  page.className = 'page';
-  page.appendChild(bar.el);
-  const wrap = document.createElement('div');
-  wrap.className = 'wrap';
-  page.appendChild(wrap);
-  root.appendChild(page);
-  const [sn, se] = subjectNames(s.id, s);
-  document.title = `${sn} · CHEMICAL UNIVERSE`;
+const PART_TITLE: Record<PartId, 'partReactions' | 'partKnowledge'> = { reactions: 'partReactions', knowledge: 'partKnowledge' };
 
-  let h = `<h1>${esc(sn)}${se ? `（${esc(se)}）` : ''}</h1><p class="lead">${esc(t('overviewLead', { blurb: t('blurb'), n: s.modules.length }))}</p>`;
+function partHtml(s: Subject, id: PartId, p: Part): string {
+  let h = `<section class="part" id="part-${id}" data-part="${id}"><h2 class="parth">${esc(t(PART_TITLE[id]))}</h2>`;
+  if (isEmptyPart(p)) return h + `<p class="building">${esc(t('partBuilding'))}</p></section>`;
   h += '<div class="mods">';
-  for (const m of s.modules) {
-    const own = s.catalog.filter((e) => e.module === m.id);
-    const xl = s.catalog.filter((e) => e.module !== m.id && e.crossLinks.includes(m.id));
-    h += `<section class="mod" id="m-${esc(m.id)}" data-module="${esc(m.id)}"><h2>${esc(moduleName(m))}<small>${t('nReactions', { n: own.length })}</small></h2><ol>`;
+  for (const m of p.modules) {
+    const own = p.catalog.filter((e) => e.module === m.id);
+    const xl = p.catalog.filter((e) => e.module !== m.id && e.crossLinks.includes(m.id));
+    h += `<section class="mod" id="m-${esc(m.id)}" data-module="${esc(m.id)}"><h3>${esc(moduleName(m))}<small>${t('nReactions', { n: own.length })}</small></h3><ol>`;
     for (const e of own) {
       const inner = `<span class="code">${esc(e.code)}</span><span class="nm">${esc(reactionName(e))}</span>`;
       h += isImplemented(s, e)
@@ -37,8 +30,24 @@ export function overviewPage(root: HTMLElement, s: Subject, query: URLSearchPara
     }
     h += '</section>';
   }
-  h += '</div>';
-  wrap.innerHTML = h;
+  return h + '</div></section>';
+}
+
+export function overviewPage(root: HTMLElement, s: Subject, query: URLSearchParams): Page {
+  const bar = topbar(s);
+  const page = document.createElement('div');
+  page.className = 'page';
+  page.appendChild(bar.el);
+  const wrap = document.createElement('div');
+  wrap.className = 'wrap';
+  page.appendChild(wrap);
+  page.appendChild(footer());
+  root.appendChild(page);
+  const [sn, se] = subjectNames(s.id, s);
+  document.title = `${sn} · CHEMICAL UNIVERSE`;
+
+  const lead = isEmptySubject(s) ? t('subjectBuilding') : t('overviewLead', { blurb: t('blurb'), n: s.reactions.modules.length });
+  wrap.innerHTML = `<h1>${esc(sn)}${se ? `（${esc(se)}）` : ''}</h1><p class="lead">${esc(lead)}</p>` + PARTS.map((id) => partHtml(s, id, s[id])).join('');
 
   const focus = (q: URLSearchParams) => {
     const m = q.get('m');

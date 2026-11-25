@@ -45,6 +45,34 @@ for (const mod of readdirSync(dataDir)) {
   }
 }
 
+// 2b. registry: eight subjects, none using a reserved route word; every data folder belongs to a subject
+const regSrc = readFileSync(join(root, 'src/registry.ts'), 'utf8');
+const subjectIds = [...regSrc.slice(regSrc.indexOf('const META')).matchAll(/\{ id: '([a-z-]+)'/g)].map((m) => m[1]);
+const reserved = [...(regSrc.match(/RESERVED = \[([^\]]*)\]/)?.[1] ?? '').matchAll(/'([a-z-]+)'/g)].map((m) => m[1]);
+if (subjectIds.length !== 8) issues.push(`registry: 应注册 8 个学科，实际 ${subjectIds.length} 个`);
+if (reserved.length === 0) issues.push('registry: 找不到保留路由词 RESERVED');
+for (const id of subjectIds) if (reserved.includes(id)) issues.push(`registry: 学科 ID ${id} 是保留路由词`);
+for (const d of readdirSync(join(root, 'src/data'))) {
+  if (statSync(join(root, 'src/data', d)).isDirectory() && !subjectIds.includes(d)) issues.push(`src/data/${d} 不是已注册的学科`);
+}
+
+// 2c. interface dictionary: every key has text in all four languages (the type already forces the keys;
+//     only the translated-text notices may be empty in Chinese)
+{
+  const src = readFileSync(join(root, 'src/i18n/index.ts'), 'utf8');
+  for (const lang of ['zh', 'en', 'ja', 'fi']) {
+    const start = src.search(new RegExp(`^const ${lang}(: Dict)? = \\{`, 'm'));
+    if (start < 0) {
+      issues.push(`i18n: 找不到 ${lang} 词典`);
+      continue;
+    }
+    const block = src.slice(start, src.indexOf('\n};', start));
+    for (const m of block.matchAll(/^ {2}(\w+): (['"`])(.*)\2,$/gm)) {
+      if (m[3].trim() === '' && !(lang === 'zh' && (m[1] === 'translatedNotice' || m[1] === 'untranslated'))) issues.push(`i18n: ${lang}.${m[1]} 为空`);
+    }
+  }
+}
+
 // 3. translations of reaction text (src/i18n/rx/<lang>/<module>.ts): keys must match current source strings,
 //    values must be non-empty, en / fi must not keep Chinese characters, and the 待核实 / 存在争议 markers must survive
 const coverage: string[] = [];

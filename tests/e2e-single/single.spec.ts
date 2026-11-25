@@ -14,6 +14,8 @@ test('home, overview, search and PNG export work from file://', async ({ page })
   const w = watchErrors(page);
   await open(page, '#/');
   await expect(page.locator('body')).toContainText('CHEMICAL UNIVERSE');
+  await open(page, '#/library');
+  await expect(page.locator('.modiag .mo')).toHaveCount(8);
   await open(page, '#/organic');
   await expect(page.locator('.mod')).toHaveCount(10);
   await open(page, '#/organic/organometallic/suzuki');

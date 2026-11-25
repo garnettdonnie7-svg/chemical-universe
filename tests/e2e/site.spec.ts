@@ -5,41 +5,64 @@ import { CATALOG } from '../../src/data/organic/catalog.generated.ts';
 
 const LEVELS = ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'];
 
-test('home page: N2 MO diagram with 8 subject levels; organic links to the overview', async ({ page }) => {
+const SUBJECT_IDS = ['organic', 'inorganic', 'physical', 'analytical', 'polymer', 'biochemistry', 'medicinal', 'materials'];
+
+test('home page: title, chemistry-library entry, search, language switch and footer', async ({ page }) => {
   const w = watchErrors(page);
   await page.goto('./');
-  await expect(page.locator('.home h1')).toHaveText('CHEMICAL UNIVERSE');
-  await expect(page.locator('.modiag .mo')).toHaveCount(8);
-  // only the registered subject (organic, the second π2p level) is a link
-  const links = page.locator('.modiag a.mo');
-  await expect(links).toHaveCount(1);
-  await expect(links).toHaveAttribute('href', '#/organic');
-  await expect(links).toHaveAttribute('data-s', 'L4');
-  await expect(links).toContainText('有机化学');
-  await expect(page.locator('.modiag g.mo.na')).toHaveCount(7);
-  await expect(page.locator('.modiag g.mo.na').first()).toContainText('建设中');
-  await page.waitForTimeout(2500);
+  await expect(page.locator('.start h1')).toHaveText('CHEMICAL UNIVERSE');
+  await expect(page.locator('.start .gsearch input')).toBeVisible();
+  await expect(page.locator('.start .lsel select')).toBeVisible();
+  await expect(page.locator('.sitefoot a[href="#/about"]')).toBeVisible();
   await page.screenshot({ path: join(SHOTS, 'home.png') });
+  await page.locator('a.entry[href="#/library"]').click();
+  await expect(page).toHaveURL(/#\/library$/);
+  await expect(page.locator('.modiag .mo')).toHaveCount(8);
+  w.check();
+});
+
+test('chemistry library: N2 MO diagram, 8 subject levels with the same style, all linked', async ({ page }) => {
+  const w = watchErrors(page);
+  await page.goto('./#/library');
+  await expect(page.locator('.modiag .mo')).toHaveCount(8);
+  await expect(page.locator('.lnote')).toContainText('不代表学科的重要程度');
+  await expect(page.locator('.modiag')).toContainText('定性示意');
+  // every level is a link to its subject, with the same element and hit width
+  const links = page.locator('.modiag a.mo');
+  await expect(links).toHaveCount(8);
+  const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect([...hrefs].sort()).toEqual(SUBJECT_IDS.map((id) => `#/${id}`).sort());
+  const widths = await page.locator('.modiag .mo rect.hit').evaluateAll((els) => els.map((e) => e.getAttribute('width')));
+  expect(new Set(widths).size).toBe(1);
+  await expect(page.locator('.modiag .mo[data-s="L4"]')).toHaveAttribute('href', '#/organic');
+  await expect(page.locator('.modiag .mo[data-s="L4"]')).not.toContainText('建设中');
+  await expect(page.locator('.modiag .mo[data-s="L1"]')).toContainText('建设中');
+  // no electrons are drawn
+  await expect(page.locator('.modiag .electron, .modiag .e-')).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: join(SHOTS, 'library.png') });
   // the level floats gently, so it is never "stable" for Playwright's actionability check
-  await links.click({ force: true });
+  await page.locator('.modiag .mo[data-s="L4"]').click({ force: true });
   await expect(page).toHaveURL(/#\/organic$/);
   await expect(page.locator('.mod')).toHaveCount(10);
   w.check();
 });
 
-test('home page is static with reduced motion; levels are ordered and degenerate pairs level', async ({ browser }) => {
+test('chemistry library is static with reduced motion; levels are ordered and degenerate pairs level', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce', viewport: { width: 1000, height: 760 }, locale: 'zh-CN' });
   const page = await ctx.newPage();
   const w = watchErrors(page);
-  await page.goto('./');
+  await page.goto('./#/library');
   await expect(page.locator('.modiag .mo')).toHaveCount(8);
   await expect(page.locator('.modiag animate, .modiag animateTransform')).toHaveCount(0);
   const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length);
   expect(running).toBe(0);
-  const a = await page.locator('.modiag').screenshot();
-  await page.waitForTimeout(800);
-  const b = await page.locator('.modiag').screenshot();
-  expect(a.equals(b)).toBe(true);
+  // nothing moves: the on-screen positions of every level and label stay the same over time
+  const boxes = () => page.locator('.modiag .mo line.lvl, .modiag .mo .lz').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => Math.round(v * 10) / 10).join(','); }));
+  await page.waitForTimeout(300);
+  const a = await boxes();
+  await page.waitForTimeout(1000);
+  expect(await boxes()).toEqual(a);
   // level heights from the drawn lines (SVG y grows downwards; L1 = σ2s is the lowest)
   const y: Record<string, number> = {};
   for (const k of LEVELS) y[k] = Number(await page.locator(`.modiag .mo[data-s="${k}"] line.lvl`).getAttribute('y1'));
@@ -56,29 +79,62 @@ test('home page is static with reduced motion; levels are ordered and degenerate
   await ctx.close();
 });
 
+test('all eight subjects are registered; empty parts show under construction', async ({ page }) => {
+  const w = watchErrors(page);
+  for (const id of SUBJECT_IDS) {
+    await page.goto(`./#/${id}`);
+    await expect(page.locator('.part')).toHaveCount(2);
+    await expect(page.locator('#part-reactions .parth')).toContainText('反应');
+    await expect(page.locator('#part-knowledge .parth')).toContainText('知识');
+    await expect(page.locator('#part-knowledge .building')).toContainText('建设中');
+    if (id !== 'organic') await expect(page.locator('#part-reactions .building')).toContainText('建设中');
+  }
+  await page.goto('./#/inorganic');
+  await page.screenshot({ path: join(SHOTS, 'overview-empty.png') });
+  w.check();
+});
+
+test('about page and reserved section routes', async ({ page }) => {
+  const w = watchErrors(page);
+  await page.goto('./#/about');
+  await expect(page.locator('.about h1')).toContainText('CHEMICAL UNIVERSE');
+  for (const id of ['purpose', 'license', 'ai', 'privacy', 'report']) await expect(page.locator(`#about-${id}`)).toBeVisible();
+  await expect(page.locator('#about-license')).toContainText('MIT');
+  await expect(page.locator('#about-license')).toContainText('CC BY 4.0');
+  await page.screenshot({ path: join(SHOTS, 'about.png'), fullPage: true });
+  for (const r of ['books', 'paths', 'practice', 'synthesis', 'data', 'compute', 'glossary', 'errata']) {
+    await page.goto(`./#/${r}`);
+    await expect(page.locator('.notyet')).toContainText('建设中');
+  }
+  w.check();
+});
+
 test('language: follows the browser on first visit, switches from the dropdown, title stays English', async ({ browser }) => {
   const ctx = await browser.newContext({ locale: 'fi-FI', viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
   const w = watchErrors(page);
-  await page.goto('./');
+  await page.goto('./#/library');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fi');
   const sel = page.locator('.lsel select');
   await expect(sel).toHaveValue('fi');
-  await expect(page.locator('.modiag a.mo')).toContainText('Orgaaninen kemia');
-  await expect(page.locator('.modiag a.mo')).toContainText('Organic');
+  const organic = page.locator('.modiag .mo[data-s="L4"]');
+  await expect(organic).toContainText('Orgaaninen kemia');
+  await expect(organic).toContainText('Organic');
   await sel.selectOption('ja');
-  await expect(page.locator('.modiag a.mo')).toContainText('有機化学');
-  await expect(page.locator('.home h1')).toHaveText('CHEMICAL UNIVERSE');
+  await expect(organic).toContainText('有機化学');
+  await expect(page.locator('.topbar .brand')).toHaveText('CHEMICAL UNIVERSE');
   await sel.selectOption('en');
-  await expect(page.locator('.modiag a.mo .lz')).toContainText('Organic');
+  await expect(organic.locator('.lz')).toContainText('Organic');
   await expect(page.locator('.modiag .le')).toHaveCount(0);
+  await page.goto('./');
+  await expect(page.locator('.start h1')).toHaveText('CHEMICAL UNIVERSE');
+  await expect(page.locator('a.entry')).toContainText('Chemistry library');
   // the choice is remembered and applies to the inner pages
   await page.goto('./#/organic');
   await expect(page.locator('.topbar .lsel select')).toHaveValue('en');
-  await expect(page.locator('.mod[data-module="substitution"] h2')).toContainText('25 reactions');
-  await expect(page.locator('.topbar .brand')).toHaveText('CHEMICAL UNIVERSE');
+  await expect(page.locator('.mod[data-module="substitution"] h3')).toContainText('25 reactions');
   await page.locator('.topbar .lsel select').selectOption('zh');
-  await expect(page.locator('.mod[data-module="substitution"] h2')).toContainText('25 个反应');
+  await expect(page.locator('.mod[data-module="substitution"] h3')).toContainText('25 个反应');
   await page.screenshot({ path: join(SHOTS, 'lang-zh-overview.png') });
   w.check();
   await ctx.close();
@@ -94,8 +150,8 @@ test('overview lists every module and links every reaction', async ({ page }) =>
   const w = watchErrors(page);
   await page.goto('./#/organic');
   await expect(page.locator('.mod')).toHaveCount(10);
-  await expect(page.locator('.mod[data-module="substitution"] h2')).toContainText('25 个反应');
-  await expect(page.locator('.mod[data-module="pericyclic"] h2')).toContainText('14 个反应');
+  await expect(page.locator('.mod[data-module="substitution"] h3')).toContainText('25 个反应');
+  await expect(page.locator('.mod[data-module="pericyclic"] h3')).toContainText('14 个反应');
   // no completion labels or progress bars
   await expect(page.locator('body')).not.toContainText('已完成');
   await expect(page.locator('.bar, .totals')).toHaveCount(0);

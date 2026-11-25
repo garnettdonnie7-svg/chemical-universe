@@ -3,7 +3,7 @@
 import { SUBJECTS, isImplemented, reactionHref, type Subject } from './registry.ts';
 import type { CatalogEntry } from './data/organic/catalog-types.ts';
 import { esc } from './dom.ts';
-import { allReactionNames, moduleName, reactionName, t } from './i18n/index.ts';
+import { allReactionNames, moduleName, reactionName, subjectNames, t } from './i18n/index.ts';
 
 /** lower-case and drop spaces / hyphens / dashes / primes so "diels alder" matches "Diels–Alder" */
 export const norm = (s: string) => s.toLowerCase().replace(/[\s\-–—_·'′’()（）]/g, '');
@@ -15,8 +15,8 @@ export function searchAll(q: string, limit = 30): Hit[] {
   if (!n) return [];
   const hits: Hit[] = [];
   for (const s of SUBJECTS) {
-    const mod = Object.fromEntries(s.modules.map((m) => [m.id, m.zh + ' ' + moduleName(m)]));
-    for (const e of s.catalog) {
+    const mod = Object.fromEntries(s.reactions.modules.map((m) => [m.id, m.zh + ' ' + moduleName(m)]));
+    for (const e of s.reactions.catalog) {
       // names in every language are searchable, whatever the interface language
       const names = allReactionNames(e).map(norm);
       let score = 0;
@@ -55,8 +55,9 @@ export function searchBox(placeholder = t('searchPh')): HTMLElement {
     }
     res.innerHTML = hits
       .map(({ s, e }) => {
-        const mm = s.modules.find((m) => m.id === e.module);
-        const mz = mm ? moduleName(mm) : e.module;
+        const mm = s.reactions.modules.find((m) => m.id === e.module);
+        // location: library · subject · part · module
+        const mz = [t('library'), subjectNames(s.id, s)[0], t('partShortReactions'), mm ? moduleName(mm) : e.module].join(' · ');
         const ok = isImplemented(s, e);
         return `<a class="hit" role="option" href="${reactionHref(s, e)}"><span class="code">${esc(e.code)}</span><span class="nm">${esc(reactionName(e))}</span><span class="md">${esc(mz)}</span>${ok ? '' : `<span class="badge">${t('pending')}</span>`}</a>`;
       })
