@@ -1,0 +1,33 @@
+name: 化学错误 / Chemistry error
+description: 机理、立体化学、轨道相位、能量剖面、术语等化学内容的错误 / Errors in mechanisms, stereochemistry, orbital phases, energy profiles, terminology, ...
+title: "[化学 Chemistry] "
+labels: ["chemistry"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 页面位置 / Page location
+      description: 条目页上的“报告错误”链接会自动填写 / Filled in by the "Report an error" link on item pages
+      placeholder: "#/organic/substitution/sn2 · 关键帧 3"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 错在哪里 / What is wrong
+      description: 哪一帧、哪段说明、哪个图 / Which keyframe, note or figure
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: 应该是什么 / What it should be
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 依据 / Source
+      description: 教材书名、版次、章节，或文献（不写页码也可以）/ Textbook title, edition and chapter, or a reference
+    validations:
+      required: true

@@ -1,0 +1,74 @@
+# CI: runs on every push and pull request. Changes that fail are not merged.
+#   validate, build, single-file build, site e2e tests, and the reaction e2e tests affected by the change
+#   (all of them when shared code changed; see scripts/ci-affected.ts). The full suite can be run by hand.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      full:
+        description: Run every reaction e2e test
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Validate data
+        run: npm run validate
+      - name: Build
+        run: npm run build
+      - name: Single-file build
+        run: npm run build:single
+      - name: Which reaction tests are affected
+        id: affected
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.full }}" = "true" ]; then
+            echo "pattern=all" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+          else
+            BASE="${{ github.event.before }}"
+          fi
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE" 2>/dev/null; then
+            echo "pattern=all" >> "$GITHUB_OUTPUT"
+          else
+            echo "pattern=$(git diff --name-only "$BASE" HEAD | node scripts/ci-affected.ts)" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Site e2e tests
+        run: npx playwright test tests/e2e/site.spec.ts
+      - name: Affected reaction e2e tests
+        if: steps.affected.outputs.pattern != 'none'
+        run: |
+          if [ "${{ steps.affected.outputs.pattern }}" = "all" ]; then
+            npx playwright test tests/e2e/reactions.spec.ts
+          else
+            npx playwright test tests/e2e/reactions.spec.ts --grep "${{ steps.affected.outputs.pattern }}"
+          fi
+      - name: Upload screenshots and reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            tests/screenshots/
+            test-results/
+          retention-days: 7

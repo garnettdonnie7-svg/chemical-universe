@@ -73,6 +73,32 @@ for (const d of readdirSync(join(root, 'src/data'))) {
   }
 }
 
+// 2d. review status (src/data/review.ts): keys name existing items; "reviewed" carries reviewer and date,
+//     "questioned" a note. Items not listed are unreviewed, so every item has a status.
+{
+  const { REVIEW } = (await import(pathToFileURL(join(root, 'src/data/review.ts')).href)) as typeof import('../src/data/review.ts');
+  for (const [key, r] of Object.entries(REVIEW)) {
+    const [subj, mod, id] = key.split('/');
+    if (!subjectIds.includes(subj) || !loaded[`${mod}/${id}`] || subj !== 'organic') issues.push(`review: 找不到条目 ${key}`);
+    if (!['unreviewed', 'reviewed', 'questioned'].includes(r.status)) issues.push(`review: ${key} 的状态 ${r.status} 无效`);
+    if (r.status === 'reviewed' && (!r.reviewer || !/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? ''))) issues.push(`review: ${key} 已审核但缺少审核人或日期（YYYY-MM-DD）`);
+    if (r.status === 'questioned' && !r.note) issues.push(`review: ${key} 有疑问但没有说明`);
+  }
+}
+
+// 2e. errata (docs/ERRATA.md): every table row has date, item, original error and correction
+{
+  const rows = readFileSync(join(root, 'docs/ERRATA.md'), 'utf8')
+    .split('\n')
+    .filter((l) => l.trim().startsWith('|'))
+    .slice(2);
+  for (const r of rows) {
+    const cells = r.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+    if (cells.length !== 4 || cells.some((c) => !c)) issues.push(`errata: 行不完整：${r.trim()}`);
+    else if (!/^\d{4}-\d{2}-\d{2}$/.test(cells[0])) issues.push(`errata: 日期格式应为 YYYY-MM-DD：${cells[0]}`);
+  }
+}
+
 // 3. translations of reaction text (src/i18n/rx/<lang>/<module>.ts): keys must match current source strings,
 //    values must be non-empty, en / fi must not keep Chinese characters, and the 待核实 / 存在争议 markers must survive
 const coverage: string[] = [];

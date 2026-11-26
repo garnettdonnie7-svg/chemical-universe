@@ -3,7 +3,7 @@
 import { RESERVED, partOfModule, subjectById } from './registry.ts';
 import { homePage } from './pages/home.ts';
 import { libraryPage } from './pages/library.ts';
-import { aboutPage, buildingPage } from './pages/about.ts';
+import { aboutPage, buildingPage, errataPage } from './pages/about.ts';
 import { overviewPage } from './pages/overview.ts';
 import { esc } from './dom.ts';
 import { LANG_EVENT, t } from './i18n/index.ts';
@@ -38,7 +38,7 @@ export function startRouter(root: HTMLElement) {
     if (parts.length === 0) kind = 'home';
     else if (reserved) {
       // built sections are single pages for now; every other section word shows the placeholder
-      if (parts[0] === 'library' || parts[0] === 'about') kind = parts.length === 1 ? parts[0] : 'missing';
+      if (['library', 'about', 'errata'].includes(parts[0])) kind = parts.length === 1 ? parts[0] : 'missing';
       else kind = 'building';
     }
     else if (!subj) kind = 'missing';
@@ -61,6 +61,7 @@ export function startRouter(root: HTMLElement) {
     if (kind === 'home') page = homePage(root);
     else if (kind === 'library') page = libraryPage(root);
     else if (kind === 'about') page = aboutPage(root);
+    else if (kind === 'errata') page = errataPage(root);
     else if (kind === 'building') page = buildingPage(root);
     else if (kind.startsWith('overview:')) page = overviewPage(root, subj!, query);
     else if (kind.startsWith('reaction:')) {

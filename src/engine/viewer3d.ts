@@ -91,6 +91,24 @@ class Orbit {
       this.apply();
     }, { passive: false });
     dom.addEventListener('dblclick', () => this.reset());
+    // keyboard (when the canvas has focus): arrows rotate, + / − zoom, 0 or Home resets the view.
+    // The keys are consumed here so the page-level arrow keys (previous / next keyframe) do not fire.
+    dom.addEventListener('keydown', (e) => {
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowRight') this.theta += k === 'ArrowLeft' ? 0.12 : -0.12;
+      else if (k === 'ArrowUp' || k === 'ArrowDown') this.phi = clamp(this.phi + (k === 'ArrowUp' ? -0.12 : 0.12), 0.05, Math.PI - 0.05);
+      else if (k === '+' || k === '=') this.dist = clamp(this.dist / 1.12, 4, 80);
+      else if (k === '-' || k === '_') this.dist = clamp(this.dist * 1.12, 4, 80);
+      else if (k === '0' || k === 'Home') {
+        e.preventDefault();
+        e.stopPropagation();
+        this.reset();
+        return;
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.apply();
+    });
   }
   setHome(v: { target: Vec3; dir: Vec3; dist: number }) {
     const d = vnorm(v.dir);

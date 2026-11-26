@@ -5,6 +5,8 @@
   --ink: #17202a;
   --muted: #5a6673;
   --faint: #8d97a2;
+  /* faint text that still meets WCAG AA (4.5:1) on white and on --soft */
+  --faint-text: #66717d;
   --line: #d4dbe3;
   --accent: #155e7a;
   --accent-weak: #e0ecf1;
@@ -44,7 +46,7 @@ a { color: var(--accent); }
 .gsearch .hit { flex-wrap: wrap; }
 .gsearch .hit .md { flex-basis: 100%; padding-left: 38px; font-size: 11px; color: var(--muted); }
 .gsearch .empty { padding: 8px; color: var(--muted); }
-.badge { font-size: 10.5px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--faint); white-space: nowrap; }
+.badge { font-size: 10.5px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; color: var(--faint-text); white-space: nowrap; }
 .badge.warn { color: var(--warn); border-color: #e6c88a; background: var(--warn-bg); }
 
 /* ---------- home: N2 valence MO diagram ---------- */
@@ -92,7 +94,7 @@ a { color: var(--accent); }
 .modiag .lz { fill: var(--mo-ink); font-size: 14.5px; font-weight: 600; }
 .modiag .le { fill: var(--mo-sub); font-size: 11px; }
 .modiag .na .lz { fill: var(--mo-na-text); font-weight: 500; }
-.modiag .na .le { fill: var(--faint); }
+.modiag .na .le { fill: var(--faint-text); }
 .modiag .st { fill: var(--mo-st); font-size: 10.5px; font-weight: 500; }
 .modiag .note { fill: var(--mo-sub); font-size: 11.5px; }
 .modiag a.link { cursor: pointer; outline: none; }
@@ -112,7 +114,7 @@ a { color: var(--accent); }
 .modiag .mopic > rect { fill: var(--mo-panel); stroke: var(--line); filter: drop-shadow(0 6px 14px rgba(20, 30, 40, .12)); }
 .modiag .mopic .pt { font-size: 13px; font-weight: 600; fill: var(--mo-ink); }
 .modiag .mopic .ps { font-size: 11.5px; fill: var(--mo-sub); }
-.modiag .mopic .pn { font-size: 10px; fill: var(--faint); }
+.modiag .mopic .pn { font-size: 10px; fill: var(--faint-text); }
 .modiag .mopic .lobe { opacity: .78; stroke: rgba(0, 0, 0, .15); stroke-width: .6; }
 .modiag .mopic .node { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
 .modiag .mopic .axisline { stroke: var(--line); stroke-width: 1; }
@@ -149,7 +151,7 @@ a { color: var(--accent); }
 .mod ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 1px; }
 .mod li a, .mod li span.na { display: flex; gap: 8px; align-items: baseline; padding: 3px 6px; border-radius: 5px; text-decoration: none; color: var(--ink); }
 .mod li a:hover { background: var(--accent-weak); }
-.mod li span.na { color: var(--faint); }
+.mod li span.na { color: var(--faint-text); }
 .mod .code { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 30px; }
 .mod .nm { flex: 1; min-width: 0; }
 .mod .xl { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
@@ -182,7 +184,7 @@ body.resizing #gl canvas { pointer-events: none; }
 .item .nm { flex: 1; min-width: 0; }
 a.item:hover { background: var(--soft); }
 .item[aria-current="page"] { background: var(--accent-weak); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
-span.item { color: var(--faint); }
+span.item { color: var(--faint-text); }
 #stage { grid-area: stage; position: relative; overflow: hidden; background: var(--stage); container-type: inline-size; }
 /* a narrow stage: the legend moves to the bottom so it never covers the title */
 @container (max-width: 640px) { #ovTitle { right: 12px; } #ovLegend { top: auto; bottom: 46px; right: 8px; } }
@@ -340,3 +342,14 @@ select { border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; ba
 .about h2 { font-size: 16px; margin: 20px 0 6px; }
 .about p { margin: 0; line-height: 1.7; }
 .ctlfoot { font-size: 12px; color: var(--accent); white-space: nowrap; }
+[hidden] { display: none !important; }
+.about .links { margin-top: 6px; font-size: 13px; }
+.rfilter { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin: 0 0 4px; }
+.rfilter select { font: inherit; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+.rev { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 9px; font-size: 11px; font-weight: 500; vertical-align: middle; line-height: 18px; }
+.rev-unreviewed { background: #eef1f4; color: #4a5561; }
+.rev-reviewed { background: #e3f3e8; color: #1d6b38; }
+.rev-questioned { background: #fdeede; color: #8a4a06; }
+table.errata { border-collapse: collapse; width: 100%; font-size: 13px; background: var(--panel); }
+table.errata th, table.errata td { border: 1px solid var(--line); padding: 6px 8px; text-align: left; vertical-align: top; }
+#gl canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }

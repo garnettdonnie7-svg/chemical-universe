@@ -102,7 +102,7 @@ test('about page and reserved section routes', async ({ page }) => {
   await expect(page.locator('#about-license')).toContainText('MIT');
   await expect(page.locator('#about-license')).toContainText('CC BY 4.0');
   await page.screenshot({ path: join(SHOTS, 'about.png'), fullPage: true });
-  for (const r of ['books', 'paths', 'practice', 'synthesis', 'data', 'compute', 'glossary', 'errata']) {
+  for (const r of ['books', 'paths', 'practice', 'synthesis', 'data', 'compute', 'glossary']) {
     await page.goto(`./#/${r}`);
     await expect(page.locator('.notyet')).toContainText('建设中');
   }
@@ -245,4 +245,44 @@ test('translated reaction texts: substitution module in English has no Chinese l
   await page.screenshot({ path: join(SHOTS, 'lang-en-sn1.png') });
   w.check();
   await ctx.close();
+});
+
+test('review status, error reports, errata and keyboard access to the 3D view', async ({ page }) => {
+  const w = watchErrors(page);
+  // overview: every item has a review status and the list can be filtered by it
+  await page.goto('./#/organic');
+  await expect(page.locator('li[data-review]')).toHaveCount(CATALOG.length);
+  await page.locator('#rfilter').selectOption('questioned');
+  await expect(page.locator('#rnone')).toBeVisible();
+  await page.locator('#rfilter').selectOption('all');
+  await expect(page.locator('.mod:not([hidden])')).toHaveCount(10);
+  // item page: review badge, report link with the page location, about link; no AI notice in the footer
+  await openReaction(page, 'substitution', 'sn2');
+  await expect(page.locator('#ovTitle .rev')).toHaveText('未审核');
+  const report = page.locator('#bReport');
+  await report.focus();
+  const href = await report.getAttribute('href');
+  expect(href).toContain('github.com/garnettdonnie7-svg/chemical-universe/issues/new?template=chemistry-error.yml');
+  expect(decodeURIComponent(href!)).toContain('#/organic/substitution/sn2');
+  await expect(page.locator('#ctrl a[href="#/about"]')).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('辅助生成，可能有错误');
+  // the 3D view is focusable, labelled, and its arrow keys rotate the view instead of changing the keyframe
+  const canvas = page.locator('#gl canvas');
+  await expect(canvas).toHaveAttribute('tabindex', '0');
+  await expect(canvas).toHaveAttribute('aria-label', /方向键旋转/);
+  await page.locator('#bPlay').click();
+  const near = await page.locator('#tlab').textContent();
+  await canvas.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('+');
+  await page.keyboard.press('0');
+  await expect(page.locator('#tlab')).toHaveText(near!);
+  // errata page, reachable from the about page
+  await page.goto('./#/about');
+  await expect(page.locator('#about-report a[href="#/errata"]')).toBeVisible();
+  await expect(page.locator('#about-report a[href$="/issues/new/choose"]')).toBeVisible();
+  await page.locator('#about-report a[href="#/errata"]').click();
+  await expect(page.locator('.wrap h1')).toHaveText('勘误记录');
+  await expect(page.locator('.wrap')).toContainText('暂无勘误');
+  w.check();
 });

@@ -1,5 +1,5 @@
 // Shared page chrome: the top bar of inner pages (brand, breadcrumbs, global search, language) and the
-// site footer (about page, AI-content notice).
+// site footer (about page).
 import type { Subject } from '../registry.ts';
 import { searchBox } from '../search.ts';
 import { esc } from '../dom.ts';
@@ -31,10 +31,10 @@ export function topbar(s?: Subject, section?: { href: string; label: string }) {
   };
 }
 
-/** footer line with the about-page entry and the AI-content notice */
+/** footer line with the about-page entry */
 export function footer(): HTMLElement {
   const el = document.createElement('footer');
   el.className = 'sitefoot';
-  el.innerHTML = `<a href="#/about">${esc(t('about'))}</a><span aria-hidden="true">·</span><span>${esc(t('aiNotice'))}</span>`;
+  el.innerHTML = `<a href="#/about">${esc(t('about'))}</a>`;
   return el;
 }

@@ -6,6 +6,7 @@
 //   src/data/<subject>/<module>/<item>.ts               one data file per item
 import type { Reaction } from './engine/types.ts';
 import type { CatalogEntry, ModuleMeta } from './data/organic/catalog-types.ts';
+import { REVIEW, type Review } from './data/review.ts';
 
 export type PartId = 'reactions' | 'knowledge';
 export const PARTS: PartId[] = ['reactions', 'knowledge'];
@@ -82,3 +83,6 @@ export const reactionHref = (s: Subject, e: { module: string; id: string }) => `
 export function entryById(s: Subject, id: string) {
   return s.reactions.catalog.find((e) => e.id === id);
 }
+
+/** review status of an item; items not listed in src/data/review.ts are unreviewed */
+export const reviewOf = (s: Subject, module: string, id: string): Review => REVIEW[`${s.id}/${module}/${id}`] ?? { status: 'unreviewed' };

@@ -1,0 +1,35 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright (c) 2026 CHEMICAL UNIVERSE contributors
+
+The content of CHEMICAL UNIVERSE is licensed under the Creative Commons
+Attribution 4.0 International License. The full legal code is published by
+Creative Commons at:
+
+    https://creativecommons.org/licenses/by/4.0/legalcode
+
+A human-readable summary is at:
+
+    https://creativecommons.org/licenses/by/4.0/
+
+"Content" means the chemistry content of this repository and of the website
+built from it, as listed in README ("Licences" / "许可证"):
+
+  - src/data/**            reaction and knowledge data, catalogues, review status, errata
+  - src/i18n/names.ts      names of subjects, modules and reactions in all languages
+  - src/i18n/rx/**         translations of reaction texts
+  - docs/catalog.md, docs/catalog/**, docs/UNCERTAIN.md, docs/ERRATA.md, docs/books/**
+  - content/**             book notes and their images, unless a file states otherwise
+  - the open-data exports generated from the above (JSON / CSV)
+
+Everything else (source code, scripts, tests, configuration and the interface
+text in src/i18n/index.ts) is code and is licensed under the MIT License, see
+LICENSE.
+
+You may share and adapt the content for any purpose, including commercially,
+provided you give appropriate credit ("CHEMICAL UNIVERSE contributors", with a
+link to the repository or website), provide a link to the licence, and
+indicate if changes were made.
+
+The content is AI-assisted and is provided "as is", without warranty of any
+kind; see the About page of the website for how to report errors.

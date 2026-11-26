@@ -5,7 +5,8 @@ import { clamp } from '../engine/geom.ts';
 import { Viewer, type Layers } from '../engine/viewer3d.ts';
 import { ProfileView } from '../engine/profile.ts';
 import { CycleView } from '../engine/cycle.ts';
-import { entryById, isImplemented, reactionHref, type Subject } from '../registry.ts';
+import { entryById, isImplemented, reactionHref, reviewOf, type Subject } from '../registry.ts';
+import { reportHref } from '../site.ts';
 import { $, esc, reduceMotion, richText, toast } from '../dom.ts';
 import { topbar } from './chrome.ts';
 import { lang, moduleName, reactionName, t } from '../i18n/index.ts';
@@ -113,7 +114,8 @@ const SHELL = () => `
         <label class="chip"><input type="checkbox" data-layer="labels" checked>${t('layerLabels')}</label>
       </div>
       <button class="btn" id="bPng"><svg viewBox="0 0 16 16"><path d="M7 1h2v7l2.5-2.5L13 7l-5 5-5-5 1.5-1.5L7 8zM2 13h12v2H2z"/></svg>${t('exportPng')}</button>
-      <a class="ctlfoot" href="#/about" title="${t('aiNotice')}">${t('about')}</a>
+      <a class="ctlfoot" id="bReport" href="#/about" target="_blank" rel="noopener" title="${t('reportErrorTitle')}">${t('reportError')}</a>
+      <a class="ctlfoot" href="#/about">${t('about')}</a>
     </footer>
   </div>
 </div>`;
@@ -127,6 +129,11 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
   let viewer: Viewer | null = null;
   try {
     viewer = new Viewer(q('#gl'));
+    // keyboard-operable canvas with a text alternative (the steps panel carries the full text)
+    const cv = q('#gl').querySelector('canvas');
+    cv?.setAttribute('tabindex', '0');
+    cv?.setAttribute('role', 'img');
+    cv?.setAttribute('aria-label', t('stageAria'));
   } catch (err) {
     q('#errmsg').textContent = t('noWebgl') + String((err as Error)?.message ?? err);
     q('#err').hidden = false;
@@ -312,7 +319,7 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     }
     ui.t = 0;
     document.title = `${reactionName(e)} · CHEMICAL UNIVERSE`;
-    q('#ovTitle h2').innerHTML = `${esc(reactionName(e))} <span class="badge">${esc(e.code)}</span>${e.disputed !== 'no' ? ` <span class="disp">${t('disputed')}</span>` : ''}`;
+    q('#ovTitle h2').innerHTML = `${esc(reactionName(e))} <span class="badge">${esc(e.code)}</span>${e.disputed !== 'no' ? ` <span class="disp">${t('disputed')}</span>` : ''}${reviewBadge(s, mod, id)}`;
     q('#cycWrap').hidden = !rx.cycle;
     q('.vgrid').classList.toggle('has-cycle', !!rx.cycle);
     cyc.draw(rx.cycle);
@@ -443,6 +450,15 @@ export function reactionPage(root: HTMLElement, s: Subject, moduleId: string, re
     else if (e.key === 'ArrowRight') stepNav(1);
   };
   document.addEventListener('keydown', onKey);
+
+  /* ---------- error report: an issue with the page location and current keyframe filled in ---------- */
+  const report = q<HTMLAnchorElement>('#bReport');
+  const setReport = () => {
+    const kf = ui.C && ui.st ? ` · ${t('keyframeOf', { i: ui.st.near + 1, n: ui.C.K.length })}` : '';
+    report.href = reportHref('chemistry-error', `${location.hash}${kf}`);
+  };
+  report.addEventListener('pointerdown', setReport);
+  report.addEventListener('focus', setReport);
 
   /* ---------- PNG export ---------- */
   q('#bPng').addEventListener('click', async () => {
@@ -650,4 +666,11 @@ function panelLayout(grid: HTMLElement, left: HTMLElement, right: HTMLElement, g
       document.body.classList.remove('resizing');
     },
   };
+}
+
+/** review-status badge shown next to the item title */
+function reviewBadge(s: Subject, module: string, id: string): string {
+  const r = reviewOf(s, module, id);
+  const label = r.status === 'reviewed' && r.reviewer && r.date ? t('reviewedBy', { who: r.reviewer, date: r.date }) : t(`review_${r.status}`);
+  return ` <span class="rev rev-${r.status}" title="${esc(t('reviewStatus'))}${r.note ? ': ' + esc(r.note) : ''}">${esc(label)}</span>`;
 }

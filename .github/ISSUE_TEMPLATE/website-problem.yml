@@ -1,0 +1,32 @@
+name: 网站问题 / Website problem
+description: 显示、交互、性能、无障碍等问题 / Display, interaction, performance, accessibility, ...
+title: "[网站 Website] "
+labels: ["website"]
+body:
+  - type: input
+    id: location
+    attributes:
+      label: 页面位置 / Page location
+      placeholder: "#/library"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 问题描述 / What happened
+      description: 怎样重现，期望看到什么 / How to reproduce it and what you expected
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 浏览器与设备 / Browser and device
+      placeholder: "Chrome 140, Windows 11 / Safari, iPhone"
+  - type: dropdown
+    id: version
+    attributes:
+      label: 使用的版本 / Version used
+      options:
+        - 网站 / Website
+        - 单文件版 / Single-file build
+        - 本地开发 / Local development
